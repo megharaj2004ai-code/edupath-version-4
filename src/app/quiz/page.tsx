@@ -501,7 +501,10 @@ export default function QuizPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.2, duration: 0.5 }}
                   >
-                    <Card className={`h-full ${index === 0 ? 'ring-2 ring-blue-500' : ''}`}>
+                    <Card 
+                      className={`h-full cursor-pointer transition-all duration-200 hover:shadow-lg hover:scale-105 ${index === 0 ? 'ring-2 ring-blue-500' : ''}`}
+                      onClick={() => router.push('/recommendations')}
+                    >
                       <CardHeader>
                         <div className="flex items-center justify-between">
                           <Badge variant={index === 0 ? 'default' : 'secondary'}>
@@ -528,6 +531,9 @@ export default function QuizPage() {
                             </div>
                           </div>
                           <Progress value={percentage} className="h-2" />
+                          <div className="flex items-center justify-center text-sm text-blue-600 font-medium">
+                            Click to view detailed recommendations →
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -539,12 +545,32 @@ export default function QuizPage() {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.5 }}
+              className="text-center mb-6"
+            >
+              <Button 
+                size="lg"
+                onClick={() => router.push('/recommendations')}
+                className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-lg px-8 py-4"
+              >
+                <TrendingUp className="h-5 w-5 mr-2" />
+                View Detailed Recommendations
+              </Button>
+              <p className="text-sm text-gray-600 mt-2">Get comprehensive career guidance and college suggestions</p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8, duration: 0.5 }}
               className="text-center space-y-4"
             >
-              <h2 className="text-2xl font-bold">What's Next?</h2>
+              <h2 className="text-2xl font-bold">Explore More Options</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button asChild className="h-auto p-4">
+                <Button 
+                  className="h-auto p-4"
+                  onClick={() => router.push('/recommendations')}
+                >
                   <div className="text-center">
                     <BookOpen className="h-8 w-8 mx-auto mb-2" />
                     <div>
@@ -553,7 +579,11 @@ export default function QuizPage() {
                     </div>
                   </div>
                 </Button>
-                <Button asChild variant="outline" className="h-auto p-4">
+                <Button 
+                  variant="outline" 
+                  className="h-auto p-4"
+                  onClick={() => router.push('/colleges')}
+                >
                   <div className="text-center">
                     <Building2 className="h-8 w-8 mx-auto mb-2" />
                     <div>
@@ -562,7 +592,11 @@ export default function QuizPage() {
                     </div>
                   </div>
                 </Button>
-                <Button asChild variant="outline" className="h-auto p-4">
+                <Button 
+                  variant="outline" 
+                  className="h-auto p-4"
+                  onClick={() => router.push('/scholarships')}
+                >
                   <div className="text-center">
                     <Trophy className="h-8 w-8 mx-auto mb-2" />
                     <div>

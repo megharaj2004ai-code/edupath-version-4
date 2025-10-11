@@ -545,8 +545,9 @@ export default function TimelinePage() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={() => toggleComplete(event)}
-                                  className={event.isCompleted ? 'text-green-600' : 'text-gray-400'}
+                                  onClick={() => !event.isCompleted && toggleComplete(event)}
+                                  disabled={event.isCompleted}
+                                  className={event.isCompleted ? 'text-green-600 cursor-not-allowed' : 'text-gray-400 hover:text-green-600'}
                                 >
                                   <CheckCircle className="h-5 w-5" />
                                 </Button>

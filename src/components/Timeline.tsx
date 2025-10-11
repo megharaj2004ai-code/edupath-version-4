@@ -132,14 +132,15 @@ export default function Timeline({ events, onMarkComplete, onToggleComplete, onE
                       </Button>
                     )}
                     
-                    {onToggleComplete && (
+                    {/* Show toggle complete and edit buttons only for incomplete events */}
+                    {!event.isCompleted && onToggleComplete && (
                       <Button 
-                        variant={event.isCompleted ? "outline" : "default"}
+                        variant="default"
                         size="sm"
                         onClick={() => onToggleComplete(event)}
                       >
                         <CheckCircle className="h-4 w-4 mr-1" />
-                        {event.isCompleted ? 'Completed' : 'Mark Complete'}
+                        Mark Complete
                       </Button>
                     )}
                     
@@ -153,7 +154,7 @@ export default function Timeline({ events, onMarkComplete, onToggleComplete, onE
                       </Button>
                     )}
                     
-                    {onEdit && (
+                    {!event.isCompleted && onEdit && (
                       <Button 
                         variant="ghost" 
                         size="sm"
@@ -163,6 +164,7 @@ export default function Timeline({ events, onMarkComplete, onToggleComplete, onE
                       </Button>
                     )}
                     
+                    {/* Always show delete button for all events */}
                     {onDelete && (
                       <Button 
                         variant="ghost" 
