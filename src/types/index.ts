@@ -1,3 +1,5 @@
+import { CareerField, SubCategory } from './categories';
+
 export interface User {
   uid: string;
   email: string;
@@ -89,6 +91,10 @@ export interface College {
     email: string;
   };
   isGovernment: boolean;
+  // Category fields for recommendation system
+  primaryCategory?: CareerField;
+  subCategories?: SubCategory[];
+  tags?: string[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -124,6 +130,12 @@ export interface Course {
     duration: string;
   }[];
   prerequisites?: string[];
+  courseIncludes?: string[]; // What's included in the course
+  // Category fields for recommendation system
+  primaryCategory?: CareerField;
+  subCategory?: SubCategory;
+  tags?: string[];
+  relatedCareers?: string[]; // Career path IDs
   createdAt: Date;
   updatedAt: Date;
 }
@@ -175,6 +187,9 @@ export interface Scholarship {
   documents: string[];
   provider: string;
   isActive: boolean;
+  // Category fields for recommendation system
+  applicableCategories?: CareerField[]; // Which career fields this applies to
+  tags?: string[];
   createdAt: Date;
 }
 
@@ -219,5 +234,8 @@ export interface Resource {
   category: string;
   subjects: string[];
   isVerified: boolean;
+  // Category fields for recommendation system
+  careerFields?: CareerField[]; // Which career fields this resource supports
+  tags?: string[];
   createdAt: Date;
 }

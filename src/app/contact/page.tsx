@@ -9,10 +9,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  Mail, 
-  Phone, 
-  MapPin, 
+import {
+  Mail,
+  Phone,
+  MapPin,
   Clock,
   Send,
   MessageCircle,
@@ -58,7 +58,7 @@ export default function ContactPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       // Save to Firestore
       const contactData = {
@@ -84,7 +84,7 @@ export default function ContactPage() {
         });
 
         const result = await response.json();
-        
+
         // Check if email was sent successfully
         if (result.success && result.emailSent) {
           // Email sent successfully - no warning needed
@@ -257,24 +257,30 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       <Navbar />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
+        {/* Premium Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="text-center mb-16"
         >
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 p-4 rounded-full w-20 h-20 mx-auto mb-6 flex items-center justify-center">
-            <Mail className="h-10 w-10 text-white" />
-          </div>
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Contact Us</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Have questions about your career journey? Need help with our platform? 
-            We're here to support you every step of the way.
+          <motion.div
+            className="bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 p-1 rounded-full w-24 h-24 mx-auto mb-6 flex items-center justify-center shadow-2xl"
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          >
+            <div className="bg-white rounded-full w-20 h-20 flex items-center justify-center">
+              <Mail className="h-10 w-10 text-purple-600" />
+            </div>
+          </motion.div>
+          <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">Get In Touch</h1>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+            Have questions about your career journey? Need help with our platform?
+            We're here to support you every step of the way. 💬
           </p>
         </motion.div>
 
@@ -288,24 +294,30 @@ export default function ContactPage() {
           {contactInfo.map((info, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 + index * 0.1, duration: 0.6 }}
-              whileHover={{ y: -5 }}
+              transition={{ delay: 0.3 + index * 0.1, duration: 0.6, type: "spring" }}
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="group"
             >
-              <Card className="h-full text-center hover:shadow-lg transition-shadow duration-300">
-                <CardHeader>
-                  <div className="mx-auto mb-3">{info.icon}</div>
-                  <CardTitle className="text-lg">{info.title}</CardTitle>
-                  <CardDescription className="font-semibold text-gray-900">
+              <Card className="h-full text-center hover:shadow-2xl transition-all duration-300 border-2 hover:border-purple-300 bg-white/80 backdrop-blur-sm relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <CardHeader className="relative">
+                  <motion.div
+                    className="mx-auto mb-4 p-4 rounded-2xl bg-gradient-to-br from-blue-100 to-purple-100 w-fit"
+                    whileHover={{ rotate: 360 }}
+                    transition={{ duration: 0.6 }}
+                  >
+                    {info.icon}
+                  </motion.div>
+                  <CardTitle className="text-xl font-bold text-gray-800">{info.title}</CardTitle>
+                  <CardDescription className="font-bold text-lg text-gray-900 mt-2">
                     {info.primary}
                   </CardDescription>
-                  <CardDescription className="text-sm text-blue-600">
+                  <CardDescription className="text-sm text-purple-600 font-medium mt-1">
                     {info.secondary}
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="pt-0">
-                </CardContent>
               </Card>
             </motion.div>
           ))}
@@ -319,14 +331,17 @@ export default function ContactPage() {
             transition={{ delay: 0.4, duration: 0.6 }}
             className="lg:col-span-2"
           >
-            <Card>
+            <Card className="border-2 border-gray-200 shadow-xl hover:shadow-2xl transition-shadow bg-white/90 backdrop-blur-sm">
+              <div className="h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
               <CardHeader>
-                <CardTitle className="flex items-center text-2xl">
-                  <Send className="h-6 w-6 mr-3 text-blue-600" />
+                <CardTitle className="flex items-center text-3xl font-bold">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-blue-100 to-purple-100 mr-3">
+                    <Send className="h-7 w-7 text-blue-600" />
+                  </div>
                   Send us a Message
                 </CardTitle>
-                <CardDescription>
-                  Fill out the form below and we'll get back to you within 24 hours
+                <CardDescription className="text-base">
+                  Fill out the form below and we'll get back to you within 24 hours ⚡
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -398,8 +413,8 @@ export default function ContactPage() {
                       <div>
                         <Label htmlFor="subject">Subject *</Label>
                         {isClient ? (
-                          <Select 
-                            value={formData.subject} 
+                          <Select
+                            value={formData.subject}
                             onValueChange={(value) => handleInputChange('subject', value)}
                           >
                             <SelectTrigger>
@@ -435,10 +450,10 @@ export default function ContactPage() {
                       )}
                     </div>
 
-                    <Button 
-                      type="submit" 
+                    <Button
+                      type="submit"
                       disabled={loading || !formData.name || !formData.email || !formData.message}
-                      className="w-full"
+                      className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 shadow-lg hover:shadow-xl hover:scale-105 transition-all"
                       size="lg"
                     >
                       {loading ? (
@@ -467,14 +482,17 @@ export default function ContactPage() {
             className="space-y-6"
           >
             {/* FAQ Categories */}
-            <Card>
+            <Card className="border-2 border-gray-200 shadow-xl bg-white/90 backdrop-blur-sm">
+              <div className="h-2 bg-gradient-to-r from-purple-500 to-pink-500"></div>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <HelpCircle className="h-5 w-5 mr-2 text-purple-600" />
+                <CardTitle className="flex items-center text-xl font-bold">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-purple-100 to-pink-100 mr-2">
+                    <HelpCircle className="h-5 w-5 text-purple-600" />
+                  </div>
                   Quick Help
                 </CardTitle>
                 <CardDescription>
-                  Browse common questions by category
+                  Browse common questions by category 📚
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -494,7 +512,7 @@ export default function ContactPage() {
                         <ChevronDown className="h-4 w-4 text-gray-500" />
                       )}
                     </div>
-                    
+
                     {expandedCategory === category.id && (
                       <motion.div
                         initial={{ opacity: 0, height: 0 }}
@@ -528,10 +546,13 @@ export default function ContactPage() {
             </Card>
 
             {/* Support Hours */}
-            <Card>
+            <Card className="border-2 border-gray-200 shadow-xl bg-white/90 backdrop-blur-sm">
+              <div className="h-2 bg-gradient-to-r from-green-500 to-emerald-500"></div>
               <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Clock className="h-5 w-5 mr-2 text-green-600" />
+                <CardTitle className="flex items-center text-xl font-bold">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-green-100 to-emerald-100 mr-2">
+                    <Clock className="h-5 w-5 text-green-600" />
+                  </div>
                   Support Hours
                 </CardTitle>
               </CardHeader>

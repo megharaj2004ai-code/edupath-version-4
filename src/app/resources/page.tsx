@@ -12,10 +12,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  BookOpen, 
-  Search, 
-  Filter, 
+import {
+  BookOpen,
+  Search,
+  Filter,
   ExternalLink,
   FileText,
   Video,
@@ -25,7 +25,10 @@ import {
   Eye,
   CheckCircle,
   Bookmark,
-  BookmarkCheck
+  BookmarkCheck,
+  Sparkles,
+  ChevronRight,
+  TrendingUp
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Resource } from '@/types';
@@ -101,7 +104,7 @@ export default function ResourcesPage() {
         id: doc.id,
         ...doc.data()
       } as Resource));
-      
+
       setResources(resourcesData);
     } catch (error) {
       console.error('Error fetching resources:', error);
@@ -131,7 +134,7 @@ export default function ResourcesPage() {
     if (!user) return;
 
     const isBookmarked = bookmarkedResources.has(resource.id);
-    
+
     try {
       setBookmarkingIds(prev => new Set(prev).add(resource.id));
 
@@ -144,7 +147,7 @@ export default function ResourcesPage() {
           where('itemType', '==', 'resource')
         );
         const bookmarksSnapshot = await getDocs(bookmarksQuery);
-        
+
         for (const bookmarkDoc of bookmarksSnapshot.docs) {
           await deleteDoc(doc(db, 'bookmarks', bookmarkDoc.id));
         }
@@ -193,7 +196,7 @@ export default function ResourcesPage() {
       filtered = filtered.filter(resource =>
         resource.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         resource.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        resource.subjects.some(subject => 
+        resource.subjects.some(subject =>
           subject.toLowerCase().includes(searchTerm.toLowerCase())
         )
       );
@@ -236,154 +239,132 @@ export default function ResourcesPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-indigo-50">
         <Navbar />
-        
-        <div className="container mx-auto px-4 py-8">
-          {/* Hero Section */}
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-8"
-          >
-            <div className="bg-gradient-to-r from-blue-600 to-purple-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-              <BookOpen className="h-10 w-10 text-white" />
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Educational Resources</h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Discover curated educational materials, courses, and tools to enhance your learning journey
-            </p>
-          </motion.div>
 
-          {/* Stats */}
+        {/* Hero Section with Gradient */}
+        <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 text-white py-12 sm:py-16 mb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center"
+            >
+              <BookOpen className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 opacity-90" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
+                Educational Resources
+              </h1>
+              <p className="text-lg sm:text-xl text-purple-100 max-w-2xl mx-auto">
+                Discover curated educational materials and tools to enhance your learning
+              </p>
+            </motion.div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+
+          {/* Stats Cards */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8 -mt-16 relative z-10"
           >
-            <Card>
-              <CardContent className="p-6 text-center">
-                <BookOpen className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{resources.length}</h3>
-                <p className="text-gray-600">Total Resources</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{resources.filter(r => r.isVerified).length}</h3>
-                <p className="text-gray-600">Verified</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <Video className="h-8 w-8 text-red-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{resources.filter(r => r.type === 'video').length}</h3>
-                <p className="text-gray-600">Video Content</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <GraduationCap className="h-8 w-8 text-purple-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{resources.filter(r => r.type === 'course').length}</h3>
-                <p className="text-gray-600">Courses</p>
-              </CardContent>
-            </Card>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 hover:border-indigo-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{resources.length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Total Resources</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{resources.filter(r => r.isVerified).length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Verified</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-200 hover:border-red-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Video className="h-6 w-6 sm:h-8 sm:w-8 text-red-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{resources.filter(r => r.type === 'video').length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Video Content</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 hover:border-purple-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-purple-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{resources.filter(r => r.type === 'course').length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Courses</p>
+                </CardContent>
+              </Card>
+            </motion.div>
           </motion.div>
 
-          {/* Search and Filters */}
+          {/* Filter Bar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-8"
+            className="mb-6"
           >
-            <Card>
-              <CardHeader>
-                <div className="flex justify-between items-center">
-                  <CardTitle className="flex items-center">
-                    <Search className="h-5 w-5 mr-2" />
-                    Search & Filter Resources
-                  </CardTitle>
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowFilters(!showFilters)}
-                    className="flex items-center"
-                  >
-                    <Filter className="h-4 w-4 mr-2" />
-                    {showFilters ? 'Hide Filters' : 'Show Filters'}
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                  <Input
-                    placeholder="Search by title, description, or subject..."
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center">
+                <Sparkles className="h-6 w-6 md:h-8 md:w-8 mr-2 md:mr-3 text-purple-600" />
+                Browse Resources
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                {/* Search */}
+                <div className="flex items-center space-x-2 bg-white rounded-lg px-3 md:px-4 py-2 border-2 border-gray-200 shadow-sm flex-1 sm:flex-initial">
+                  <Search className="h-4 w-4 text-gray-600 flex-shrink-0" />
+                  <input
+                    type="text"
+                    placeholder="Search..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
+                    className="bg-transparent text-gray-900 border-none focus:outline-none text-sm w-full sm:w-32 md:w-48"
                   />
                 </div>
-
-                {showFilters && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: 'auto' }}
-                    exit={{ opacity: 0, height: 0 }}
-                    transition={{ duration: 0.3 }}
+                {/* Type Filter */}
+                <div className="flex items-center space-x-2 bg-white rounded-lg px-3 md:px-4 py-2 border-2 border-gray-200 shadow-sm">
+                  <Filter className="h-4 w-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-xs md:text-sm text-gray-700 font-medium whitespace-nowrap">Type:</span>
+                  <select
+                    value={selectedType}
+                    onChange={(e) => setSelectedType(e.target.value)}
+                    className="bg-transparent text-gray-900 border-none focus:outline-none cursor-pointer font-semibold text-sm"
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <Label htmlFor="resource-type">Type</Label>
-                        <Select value={selectedType} onValueChange={setSelectedType}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="All types" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">All types</SelectItem>
-                            {resourceTypes.map(type => (
-                              <SelectItem key={type} value={type}>
-                                {type.charAt(0).toUpperCase() + type.slice(1)}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Label htmlFor="resource-category">Category</Label>
-                        <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                          <SelectTrigger>
-                            <SelectValue placeholder="All categories" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="all">All categories</SelectItem>
-                            {categories.map(category => (
-                              <SelectItem key={category} value={category}>
-                                {category}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="flex items-end">
-                        <Button
-                          variant="outline"
-                          onClick={clearFilters}
-                          className="w-full"
-                        >
-                          Clear Filters
-                        </Button>
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </CardContent>
-            </Card>
+                    <option value="all">All</option>
+                    {resourceTypes.map(type => (
+                      <option key={type} value={type}>{type.charAt(0).toUpperCase() + type.slice(1)}</option>
+                    ))}
+                  </select>
+                </div>
+                {/* Category Filter */}
+                <div className="flex items-center space-x-2 bg-white rounded-lg px-3 md:px-4 py-2 border-2 border-gray-200 shadow-sm">
+                  <TrendingUp className="h-4 w-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-xs md:text-sm text-gray-700 font-medium whitespace-nowrap">Category:</span>
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="bg-transparent text-gray-900 border-none focus:outline-none cursor-pointer font-semibold text-sm"
+                  >
+                    <option value="all">All</option>
+                    {categories.map(category => (
+                      <option key={category} value={category}>{category}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
           </motion.div>
 
           {/* Resources Grid */}
@@ -401,113 +382,86 @@ export default function ResourcesPage() {
                 </CardContent>
               </Card>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                 {filteredResources.map((resource, index) => (
                   <motion.div
                     key={resource.id}
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1, duration: 0.5 }}
-                    whileHover={{ y: -5 }}
+                    transition={{ delay: index * 0.05, duration: 0.5 }}
+                    whileHover={{ y: -8, scale: 1.02 }}
+                    className="cursor-pointer"
+                    onClick={() => router.push(`/resources/${resource.id}`)}
                   >
-                    <Card 
-                      className="h-full hover:shadow-xl transition-all duration-300 cursor-pointer border-l-4 border-l-blue-500"
-                      onClick={() => router.push(`/resources/${resource.id}`)}
-                    >
-                        <CardHeader className="pb-3">
-                          <div className="flex items-start justify-between">
-                            <div className="flex items-center gap-3 flex-1">
-                              <div className={`p-2 rounded-lg ${getResourceTypeColor(resource.type)}`}>
-                                {getResourceIcon(resource.type)}
-                              </div>
-                              <div className="flex-1">
-                                <CardTitle className="text-lg font-semibold text-gray-900 line-clamp-2">
-                                  {resource.title}
-                                </CardTitle>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <Badge variant="outline" className="text-xs">
-                                    {resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}
-                                  </Badge>
-                                  {resource.isVerified && (
-                                    <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
-                                      <CheckCircle className="h-3 w-3 mr-1" />
-                                      Verified
-                                    </Badge>
-                                  )}
-                                </div>
-                              </div>
+                    <Card className="h-full bg-white border-2 border-gray-200 hover:border-indigo-400 hover:shadow-2xl transition-all duration-300 overflow-hidden flex flex-col">
+                      <div className="h-2 bg-gradient-to-r from-indigo-500 to-pink-500"></div>
+
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between mb-2">
+                          <CardTitle className="text-gray-900 text-lg line-clamp-2 flex-1">
+                            {resource.title}
+                          </CardTitle>
+                          <div className={`p-2 rounded-lg ${getResourceTypeColor(resource.type)}`}>
+                            {getResourceIcon(resource.type)}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="text-xs">
+                            {resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}
+                          </Badge>
+                          {resource.isVerified && (
+                            <Badge className="bg-green-100 text-green-800 border-green-300 text-xs w-fit">
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              Verified
+                            </Badge>
+                          )}
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="flex-1 flex flex-col space-y-4">
+                        <p className="text-sm text-gray-600 line-clamp-2">{resource.description}</p>
+
+                        <div className="space-y-1 flex-1">
+                          <h4 className="text-xs font-semibold text-gray-700 mb-2">Why useful:</h4>
+                          <div className="flex items-start text-xs text-gray-600">
+                            <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-indigo-500 flex-shrink-0" />
+                            <span className="line-clamp-1">Category: {resource.category}</span>
+                          </div>
+                          {resource.subjects && resource.subjects.length > 0 && (
+                            <div className="flex items-start text-xs text-gray-600">
+                              <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-indigo-500 flex-shrink-0" />
+                              <span className="line-clamp-1">Subjects: {resource.subjects.slice(0, 2).join(', ')}</span>
                             </div>
+                          )}
+                          <div className="flex items-start text-xs text-gray-600">
+                            <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-indigo-500 flex-shrink-0" />
+                            <span className="line-clamp-1">Type: {resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}</span>
                           </div>
-                        </CardHeader>
+                        </div>
 
-                        <CardContent className="space-y-4">
-                          <CardDescription className="line-clamp-3">
-                            {resource.description}
-                          </CardDescription>
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-200 mt-auto">
+                          <Badge className="bg-gray-100 text-gray-700 border-gray-300">
+                            {resource.category}
+                          </Badge>
+                          {resource.isVerified && (
+                            <span className="text-sm font-bold text-green-600">
+                              Verified
+                            </span>
+                          )}
+                        </div>
 
-                          <div className="space-y-3">
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-medium text-gray-700">Category</span>
-                              <Badge variant="secondary" className="text-xs">
-                                {resource.category}
-                              </Badge>
-                            </div>
-
-                            {resource.subjects && resource.subjects.length > 0 && (
-                              <div>
-                                <span className="text-sm font-medium text-gray-700 mb-2 block">Subjects</span>
-                                <div className="flex flex-wrap gap-1">
-                                  {resource.subjects.slice(0, 3).map((subject, idx) => (
-                                    <Badge key={idx} variant="outline" className="text-xs">
-                                      {subject}
-                                    </Badge>
-                                  ))}
-                                  {resource.subjects.length > 3 && (
-                                    <Badge variant="outline" className="text-xs">
-                                      +{resource.subjects.length - 3} more
-                                    </Badge>
-                                  )}
-                                </div>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex gap-2 pt-2">
-                            <Button asChild className="flex-1">
-                              <a 
-                                href={resource.url} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-center"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                Access Resource
-                                <ExternalLink className="h-4 w-4 ml-2" />
-                              </a>
-                            </Button>
-                            <Button 
-                              variant="outline" 
-                              size="sm" 
-                              className="px-3"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
-                                toggleBookmark(resource);
-                              }}
-                              disabled={bookmarkingIds.has(resource.id)}
-                            >
-                              {bookmarkedResources.has(resource.id) ? (
-                                <BookmarkCheck className="h-4 w-4 text-blue-600" />
-                              ) : (
-                                <Bookmark className="h-4 w-4" />
-                              )}
-                            </Button>
-                            <Button variant="outline" size="sm" className="px-3">
-                              <Eye className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </CardContent>
-                      </Card>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            window.open(resource.url, '_blank');
+                          }}
+                          className="w-full bg-gradient-to-r from-indigo-600 to-pink-600 hover:from-indigo-700 hover:to-pink-700 text-white border-0 mt-auto"
+                        >
+                          Access Resource
+                          <ExternalLink className="h-4 w-4 ml-2" />
+                        </Button>
+                      </CardContent>
+                    </Card>
                   </motion.div>
                 ))}
               </div>

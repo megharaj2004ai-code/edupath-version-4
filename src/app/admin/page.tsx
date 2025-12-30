@@ -30,12 +30,18 @@ import {
   Database,
   BarChart3,
   BookOpen,
-  Briefcase
+  Briefcase,
+  Tag,
+  IndianRupee,
+  List,
+  BarChart2,
+  Globe
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { collection, addDoc, getDocs, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { College, Scholarship, Course, CareerPath, User, Resource } from '@/types';
+import { College, Scholarship, Course, CareerPath, User, Resource, Stream } from '@/types';
+import CategoryManagement from '@/components/CategoryManagement';
 
 // Indian States with PIN code ranges
 const INDIAN_STATES = [
@@ -80,10 +86,10 @@ const INDIAN_STATES = [
 // Function to validate PIN code against selected state
 const validatePinCode = (state: string, pincode: string): boolean => {
   if (!state || !pincode || pincode.length !== 6) return false;
-  
+
   const stateData = INDIAN_STATES.find(s => s.name === state);
   if (!stateData) return false;
-  
+
   const pinPrefix = pincode.substring(0, 3);
   return stateData.pinRanges.some(range => range.startsWith(pinPrefix));
 };
@@ -459,15 +465,20 @@ function CollegeManagement() {
         <Badge variant="secondary">{colleges.length} colleges</Badge>
       </div>
 
-      {/* Add New College */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Plus className="h-5 w-5 mr-2" />
-            Add New College
+      {/* Premium Add New College Form */}
+      <Card className="border-2 border-transparent bg-gradient-to-br from-white to-gray-50 hover:border-green-200 transition-all duration-300 shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 border-b-2 border-green-100">
+          <CardTitle className="flex items-center text-green-800">
+            <div className="p-2 rounded-lg bg-green-100 mr-3">
+              <Plus className="h-5 w-5 text-green-600" />
+            </div>
+            <div>
+              <span className="text-xl">Add New College</span>
+              <p className="text-sm font-normal text-gray-600 mt-1">Fill in the details to add a new college to the platform</p>
+            </div>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6 pt-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <Label>College Name</Label>
@@ -523,15 +534,14 @@ function CollegeManagement() {
                   }}
                   placeholder="Enter 6-digit pincode"
                   maxLength={6}
-                  className={`${
-                    newCollege.location?.pincode && newCollege.location?.state && 
+                  className={`${newCollege.location?.pincode && newCollege.location?.state &&
                     !validatePinCode(newCollege.location.state, newCollege.location.pincode)
-                      ? 'border-red-500 focus:ring-red-500'
-                      : newCollege.location?.pincode && newCollege.location?.state &&
-                        validatePinCode(newCollege.location.state, newCollege.location.pincode)
+                    ? 'border-red-500 focus:ring-red-500'
+                    : newCollege.location?.pincode && newCollege.location?.state &&
+                      validatePinCode(newCollege.location.state, newCollege.location.pincode)
                       ? 'border-green-500 focus:ring-green-500'
                       : ''
-                  }`}
+                    }`}
                 />
                 {newCollege.location?.pincode && newCollege.location?.state && (
                   <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
@@ -543,12 +553,12 @@ function CollegeManagement() {
                   </div>
                 )}
               </div>
-              {newCollege.location?.pincode && newCollege.location?.state && 
-               !validatePinCode(newCollege.location.state, newCollege.location.pincode) && (
-                <p className="text-sm text-red-500 mt-1">
-                  Invalid PIN code for {newCollege.location.state}. Please enter a valid PIN code.
-                </p>
-              )}
+              {newCollege.location?.pincode && newCollege.location?.state &&
+                !validatePinCode(newCollege.location.state, newCollege.location.pincode) && (
+                  <p className="text-sm text-red-500 mt-1">
+                    Invalid PIN code for {newCollege.location.state}. Please enter a valid PIN code.
+                  </p>
+                )}
             </div>
             <div>
               <Label>Website</Label>
@@ -634,32 +644,47 @@ function CollegeManagement() {
         </CardContent>
       </Card>
 
-      {/* Colleges List */}
+      {/* Premium Colleges List */}
       <div className="grid grid-cols-1 gap-4">
         {colleges.map(college => (
-          <Card key={college.id}>
+          <Card key={college.id} className="overflow-hidden border-2 border-gray-200 hover:border-green-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-green-500 to-emerald-500"></div>
             <CardContent className="p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold">{college.name}</h3>
-                  <p className="text-gray-600">
-                    {college.location?.district && college.location?.state
-                      ? `${college.location.district}, ${college.location.state}`
-                      : 'Location not specified'
-                    }
-                  </p>
-                  <div className="flex items-center mt-2 space-x-2">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-green-50">
+                      <Building2 className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{college.name}</h3>
+                      <p className="text-sm text-gray-600">
+                        {college.location?.district && college.location?.state
+                          ? `${college.location.district}, ${college.location.state}`
+                          : 'Location not specified'
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center mt-3 gap-2 flex-wrap">
                     {college.isGovernment && (
-                      <Badge variant="secondary">Government</Badge>
+                      <Badge className="bg-green-100 text-green-800 border-green-300">
+                        <Building2 className="h-3 w-3 mr-1" />
+                        Government
+                      </Badge>
                     )}
-                    <Badge variant="outline">{college.coursesOffered?.length || 0} courses</Badge>
+                    <Badge variant="outline" className="border-gray-300">
+                      <GraduationCap className="h-3 w-3 mr-1" />
+                      {college.coursesOffered?.length || 0} courses
+                    </Badge>
                   </div>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex gap-2">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" onClick={() => startEditing(college)}>
-                        <Edit className="h-4 w-4" />
+                      <Button variant="outline" size="sm" onClick={() => startEditing(college)} className="hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all">
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -759,15 +784,14 @@ function CollegeManagement() {
                                 }}
                                 placeholder="Enter 6-digit pincode"
                                 maxLength={6}
-                                className={`${
-                                  newCollege.location?.pincode && newCollege.location?.state && 
+                                className={`${newCollege.location?.pincode && newCollege.location?.state &&
                                   !validatePinCode(newCollege.location.state, newCollege.location.pincode)
-                                    ? 'border-red-500 focus:ring-red-500'
-                                    : newCollege.location?.pincode && newCollege.location?.state &&
-                                      validatePinCode(newCollege.location.state, newCollege.location.pincode)
+                                  ? 'border-red-500 focus:ring-red-500'
+                                  : newCollege.location?.pincode && newCollege.location?.state &&
+                                    validatePinCode(newCollege.location.state, newCollege.location.pincode)
                                     ? 'border-green-500 focus:ring-green-500'
                                     : ''
-                                }`}
+                                  }`}
                               />
                               {newCollege.location?.pincode && newCollege.location?.state && (
                                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
@@ -779,12 +803,12 @@ function CollegeManagement() {
                                 </div>
                               )}
                             </div>
-                            {newCollege.location?.pincode && newCollege.location?.state && 
-                             !validatePinCode(newCollege.location.state, newCollege.location.pincode) && (
-                              <p className="text-sm text-red-500 mt-1">
-                                Invalid PIN code for {newCollege.location.state}. Please enter a valid PIN code.
-                              </p>
-                            )}
+                            {newCollege.location?.pincode && newCollege.location?.state &&
+                              !validatePinCode(newCollege.location.state, newCollege.location.pincode) && (
+                                <p className="text-sm text-red-500 mt-1">
+                                  Invalid PIN code for {newCollege.location.state}. Please enter a valid PIN code.
+                                </p>
+                              )}
                           </div>
                         </div>
 
@@ -968,8 +992,9 @@ function CollegeManagement() {
                     </DialogContent>
                   </Dialog>
 
-                  <Button variant="destructive" size="sm" onClick={() => deleteCollege(college.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="destructive" size="sm" onClick={() => deleteCollege(college.id)} className="hover:bg-red-600 transition-all">
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
                 </div>
               </div>
@@ -1117,12 +1142,17 @@ function ScholarshipManagement() {
         <Badge variant="secondary">{scholarships.length} scholarships</Badge>
       </div>
 
-      {/* Add New Scholarship */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Plus className="h-5 w-5 mr-2" />
-            Add New Scholarship
+      {/* Premium Add New Scholarship Form */}
+      <Card className="border-2 border-transparent bg-gradient-to-br from-white to-gray-50 hover:border-yellow-200 transition-all duration-300 shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-yellow-50 to-orange-50 border-b-2 border-yellow-100">
+          <CardTitle className="flex items-center text-yellow-800">
+            <div className="p-2 rounded-lg bg-yellow-100 mr-3">
+              <Plus className="h-5 w-5 text-yellow-600" />
+            </div>
+            <div>
+              <span className="text-xl">Add New Scholarship</span>
+              <p className="text-sm font-normal text-gray-600 mt-1">Fill in the details to add a new scholarship opportunity</p>
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -1267,27 +1297,39 @@ function ScholarshipManagement() {
         </CardContent>
       </Card>
 
-      {/* Scholarships List */}
+      {/* Premium Scholarships List */}
       <div className="grid grid-cols-1 gap-4">
         {scholarships.map(scholarship => (
-          <Card key={scholarship.id}>
+          <Card key={scholarship.id} className="overflow-hidden border-2 border-gray-200 hover:border-yellow-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-yellow-500 to-orange-500"></div>
             <CardContent className="p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold">{scholarship.name || 'Unnamed Scholarship'}</h3>
-                  <p className="text-gray-600">{scholarship.provider || 'Unknown Provider'}</p>
-                  <div className="flex items-center mt-2 space-x-2">
-                    <Badge variant="secondary">₹{(scholarship.amount || 0).toLocaleString()}</Badge>
-                    <Badge variant={scholarship.isActive ? 'default' : 'outline'}>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-yellow-50">
+                      <Trophy className="h-5 w-5 text-yellow-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{scholarship.name || 'Unnamed Scholarship'}</h3>
+                      <p className="text-sm text-gray-600">{scholarship.provider || 'Unknown Provider'}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center mt-3 gap-2 flex-wrap">
+                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                      <Trophy className="h-3 w-3 mr-1" />
+                      ₹{(scholarship.amount || 0).toLocaleString()}
+                    </Badge>
+                    <Badge variant={scholarship.isActive ? 'default' : 'outline'} className={scholarship.isActive ? 'bg-green-100 text-green-800 border-green-300' : 'border-gray-300'}>
                       {scholarship.isActive ? 'Active' : 'Inactive'}
                     </Badge>
                   </div>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex gap-2">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" onClick={() => startEditingScholarship(scholarship)}>
-                        <Edit className="h-4 w-4" />
+                      <Button variant="outline" size="sm" onClick={() => startEditingScholarship(scholarship)} className="hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all">
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -1506,8 +1548,9 @@ function ScholarshipManagement() {
                     </DialogContent>
                   </Dialog>
 
-                  <Button variant="destructive" size="sm" onClick={() => deleteScholarship(scholarship.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="destructive" size="sm" onClick={() => deleteScholarship(scholarship.id)} className="hover:bg-red-600 transition-all">
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
                 </div>
               </div>
@@ -1525,6 +1568,7 @@ type CourseFormData = Omit<Partial<Course>, 'subjects' | 'skills' | 'careerProsp
   skills?: string[] | string;
   careerProspects?: string[] | string;
   prerequisites?: string[] | string;
+  image?: string;
 };
 
 function CourseManagement() {
@@ -1552,7 +1596,8 @@ function CourseManagement() {
     mode: '',
     courseLink: '',
     certification: false,
-    isActive: true
+    isActive: true,
+    image: ''
   });
 
   useEffect(() => {
@@ -1729,195 +1774,306 @@ function CourseManagement() {
         <Badge variant="secondary">{courses.length} courses</Badge>
       </div>
 
-      {/* Add New Course */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Plus className="h-5 w-5 mr-2" />
-            Add New Course
+      {/* Premium Add New Course Form */}
+      <Card className="border-2 border-transparent bg-gradient-to-br from-white to-gray-50 hover:border-indigo-200 transition-all duration-300 shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-indigo-50 to-purple-50 border-b-2 border-indigo-100">
+          <CardTitle className="flex items-center text-indigo-800">
+            <div className="p-2 rounded-lg bg-indigo-100 mr-3">
+              <Plus className="h-5 w-5 text-indigo-600" />
+            </div>
+            <div>
+              <span className="text-xl">Add New Course</span>
+              <p className="text-sm font-normal text-gray-600 mt-1">Fill in the details to add a new course to the platform</p>
+            </div>
           </CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <CardContent className="space-y-6 pt-6">
+
+          {/* Section 1: Basic Information */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Basic Information</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Course Name *</Label>
+                <Input
+                  value={newCourse.name}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, name: e.target.value }))}
+                  placeholder="Full Stack Web Development"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Short Name</Label>
+                <Input
+                  value={newCourse.shortName}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, shortName: e.target.value }))}
+                  placeholder="FSWD"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Provider/University *</Label>
+                <Input
+                  value={newCourse.provider}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, provider: e.target.value }))}
+                  placeholder="TechEd Institute"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Duration *</Label>
+                <Input
+                  value={newCourse.duration}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, duration: e.target.value }))}
+                  placeholder="6 months"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Eligibility *</Label>
+                <Input
+                  value={newCourse.eligibility}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, eligibility: e.target.value }))}
+                  placeholder="12th pass or equivalent"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Fees (Annual) *</Label>
+                <Input
+                  type="number"
+                  value={newCourse.fees}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, fees: parseInt(e.target.value) || 0 }))}
+                  placeholder="25000"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 2: Categorization & Details */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Categorization & Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Level *</Label>
+                <Select value={newCourse.level} onValueChange={(value) => setNewCourse(prev => ({ ...prev, level: value }))}>
+                  <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                    <SelectValue placeholder="Select level" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Beginner">Beginner</SelectItem>
+                    <SelectItem value="Intermediate">Intermediate</SelectItem>
+                    <SelectItem value="Advanced">Advanced</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Category *</Label>
+                <Select value={newCourse.category} onValueChange={(value) => setNewCourse(prev => ({ ...prev, category: value }))}>
+                  <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Technology">Technology</SelectItem>
+                    <SelectItem value="Design">Design</SelectItem>
+                    <SelectItem value="Business">Business</SelectItem>
+                    <SelectItem value="Science">Science</SelectItem>
+                    <SelectItem value="Arts">Arts</SelectItem>
+                    <SelectItem value="Engineering">Engineering</SelectItem>
+                    <SelectItem value="Medical">Medical</SelectItem>
+                    <SelectItem value="Law">Law</SelectItem>
+                    <SelectItem value="Commerce">Commerce</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label>Mode *</Label>
+                <Select value={newCourse.mode} onValueChange={(value) => setNewCourse(prev => ({ ...prev, mode: value }))}>
+                  <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                    <SelectValue placeholder="Select mode" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Online">Online</SelectItem>
+                    <SelectItem value="Offline">Offline</SelectItem>
+                    <SelectItem value="Hybrid">Hybrid</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 3: Ratings & Enrollment */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Ratings & Enrollment</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Rating (0-5)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  max="5"
+                  step="0.1"
+                  value={newCourse.rating}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, rating: parseFloat(e.target.value) || 0 }))}
+                  placeholder="4.5"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Students Enrolled</Label>
+                <Input
+                  type="number"
+                  value={newCourse.studentsEnrolled}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, studentsEnrolled: parseInt(e.target.value) || 0 }))}
+                  placeholder="1000"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Image URL (Optional)</Label>
+                <Input
+                  type="url"
+                  value={newCourse.image || ''}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, image: e.target.value }))}
+                  placeholder="https://example.com/course-image.jpg"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Section 4: Course Links & Stream */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Course Links & Stream</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Course Link (External URL)</Label>
+                <Input
+                  type="url"
+                  value={newCourse.courseLink}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, courseLink: e.target.value }))}
+                  placeholder="https://example.com/course-page"
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  External course provider's enrollment page
+                </p>
+              </div>
+              <div>
+                <Label>Suitable for Streams</Label>
+                <div className="flex flex-wrap gap-3 mt-2 p-3 border rounded-md border-indigo-200">
+                  {(['Science', 'Commerce', 'Arts', 'Vocational'] as const).map((streamOption) => {
+                    const streamValue = streamOption.toLowerCase() as Stream;
+                    return (
+                      <div key={streamOption} className="flex items-center space-x-2">
+                        <input
+                          type="checkbox"
+                          id={`stream-${streamOption}`}
+                          checked={Array.isArray(newCourse.stream) && newCourse.stream.includes(streamValue)}
+                          onChange={(e) => {
+                            const currentStream = Array.isArray(newCourse.stream) ? newCourse.stream : [];
+                            if (e.target.checked) {
+                              setNewCourse(prev => ({ ...prev, stream: [...currentStream, streamValue] }));
+                            } else {
+                              setNewCourse(prev => ({ ...prev, stream: currentStream.filter(s => s !== streamValue) }));
+                            }
+                          }}
+                          className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                        />
+                        <Label htmlFor={`stream-${streamOption}`} className="cursor-pointer text-sm font-normal">
+                          {streamOption}
+                        </Label>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Section 5: Description */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Description</h3>
             <div>
-              <Label>Course Name</Label>
-              <Input
-                value={newCourse.name}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Enter course name"
+              <Label>Course Description *</Label>
+              <Textarea
+                value={newCourse.description}
+                onChange={(e) => setNewCourse(prev => ({ ...prev, description: e.target.value }))}
+                placeholder="Master modern web development with this comprehensive course covering frontend and backend technologies..."
+                rows={4}
+                className="border-indigo-200 focus:border-indigo-400"
               />
             </div>
-            <div>
-              <Label>Short Name</Label>
-              <Input
-                value={newCourse.shortName}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, shortName: e.target.value }))}
-                placeholder="e.g., B.Tech, MBA, etc."
-              />
+          </div>
+
+          {/* Section 6: Academic Details */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Academic Details</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label>Subjects (comma separated)</Label>
+                <Textarea
+                  value={Array.isArray(newCourse.subjects) ? newCourse.subjects.join(', ') : (newCourse.subjects || '')}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, subjects: e.target.value }))}
+                  placeholder="HTML5 & CSS3, JavaScript ES6+, React.js, Node.js"
+                  rows={2}
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Skills Gained (comma separated)</Label>
+                <Textarea
+                  value={Array.isArray(newCourse.skills) ? newCourse.skills.join(', ') : (newCourse.skills || '')}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, skills: e.target.value }))}
+                  placeholder="Frontend Development, Backend Development, Database Management"
+                  rows={2}
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Prerequisites (comma separated)</Label>
+                <Textarea
+                  value={Array.isArray(newCourse.prerequisites) ? newCourse.prerequisites.join(', ') : (newCourse.prerequisites || '')}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, prerequisites: e.target.value }))}
+                  placeholder="Basic computer knowledge, Logical thinking"
+                  rows={2}
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
+              <div>
+                <Label>Career Prospects (comma separated)</Label>
+                <Textarea
+                  value={Array.isArray(newCourse.careerProspects) ? newCourse.careerProspects.join(', ') : (newCourse.careerProspects || '')}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, careerProspects: e.target.value }))}
+                  placeholder="Full Stack Developer, Frontend Developer, Backend Developer"
+                  rows={2}
+                  className="border-indigo-200 focus:border-indigo-400"
+                />
+              </div>
             </div>
+
             <div>
-              <Label>Duration</Label>
-              <Input
-                value={newCourse.duration}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, duration: e.target.value }))}
-                placeholder="e.g., 4 years, 2 years"
-              />
-            </div>
-            <div>
-              <Label>Eligibility</Label>
-              <Input
-                value={newCourse.eligibility}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, eligibility: e.target.value }))}
-                placeholder="e.g., 12th with PCM"
-              />
-            </div>
-            <div>
-              <Label>Provider/University</Label>
-              <Input
-                value={newCourse.provider}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, provider: e.target.value }))}
-                placeholder="Enter provider name"
-              />
-            </div>
-            <div>
-              <Label>Fees (Annual)</Label>
-              <Input
-                type="number"
-                value={newCourse.fees}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, fees: parseInt(e.target.value) || 0 }))}
-                placeholder="Enter annual fees"
-              />
-            </div>
-            <div>
-              <Label>Rating (1-5)</Label>
-              <Input
-                type="number"
-                min="1"
-                max="5"
-                step="0.1"
-                value={newCourse.rating}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, rating: parseFloat(e.target.value) || 0 }))}
-                placeholder="Course rating"
-              />
-            </div>
-            <div>
-              <Label>Students Enrolled</Label>
-              <Input
-                type="number"
-                value={newCourse.studentsEnrolled}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, studentsEnrolled: parseInt(e.target.value) || 0 }))}
-                placeholder="Number of students enrolled"
-              />
-            </div>
-            <div>
-              <Label>Level</Label>
-              <Select value={newCourse.level} onValueChange={(value) => setNewCourse(prev => ({ ...prev, level: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select level" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Beginner">Beginner</SelectItem>
-                  <SelectItem value="Intermediate">Intermediate</SelectItem>
-                  <SelectItem value="Advanced">Advanced</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Category</Label>
-              <Select value={newCourse.category} onValueChange={(value) => setNewCourse(prev => ({ ...prev, category: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Technology">Technology</SelectItem>
-                  <SelectItem value="Design">Design</SelectItem>
-                  <SelectItem value="Business">Business</SelectItem>
-                  <SelectItem value="Science">Science</SelectItem>
-                  <SelectItem value="Arts">Arts</SelectItem>
-                  <SelectItem value="Engineering">Engineering</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Mode</Label>
-              <Select value={newCourse.mode} onValueChange={(value) => setNewCourse(prev => ({ ...prev, mode: value }))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select mode" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Online">Online</SelectItem>
-                  <SelectItem value="Offline">Offline</SelectItem>
-                  <SelectItem value="Hybrid">Hybrid</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>Course Link (External URL)</Label>
-              <Input
-                type="url"
-                value={newCourse.courseLink}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, courseLink: e.target.value }))}
-                placeholder="https://example.com/course-page"
+              <Label>What's Included in Course (comma separated)</Label>
+              <Textarea
+                value={Array.isArray(newCourse.courseIncludes) ? newCourse.courseIncludes.join(', ') : (newCourse.courseIncludes || '')}
+                onChange={(e) => setNewCourse(prev => ({
+                  ...prev,
+                  courseIncludes: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                }))}
+                placeholder="Video lectures, Downloadable resources, Certificate of completion, Mobile & desktop access, Lifetime access"
+                rows={2}
+                className="border-indigo-200 focus:border-indigo-400"
               />
               <p className="text-xs text-gray-500 mt-1">
-                External course provider's enrollment page
+                List what students will get with this course (e.g., Video lectures, Certificate, etc.)
               </p>
             </div>
           </div>
 
-          <div>
-            <Label>Course Description</Label>
-            <Textarea
-              value={newCourse.description}
-              onChange={(e) => setNewCourse(prev => ({ ...prev, description: e.target.value }))}
-              placeholder="Enter course description"
-              rows={3}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <Label>Subjects (comma separated)</Label>
-              <Textarea
-                value={Array.isArray(newCourse.subjects) ? newCourse.subjects.join(', ') : (newCourse.subjects || '')}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, subjects: e.target.value }))}
-                placeholder="Mathematics, Physics, Chemistry"
-                rows={2}
-              />
-            </div>
-            <div>
-              <Label>Skills Gained (comma separated)</Label>
-              <Textarea
-                value={Array.isArray(newCourse.skills) ? newCourse.skills.join(', ') : (newCourse.skills || '')}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, skills: e.target.value }))}
-                placeholder="Programming, Problem Solving, Analysis"
-                rows={2}
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label>Career Prospects (comma separated)</Label>
-            <Textarea
-              value={Array.isArray(newCourse.careerProspects) ? newCourse.careerProspects.join(', ') : (newCourse.careerProspects || '')}
-              onChange={(e) => setNewCourse(prev => ({ ...prev, careerProspects: e.target.value }))}
-              placeholder="Software Engineer, Data Scientist, Product Manager"
-              rows={2}
-            />
-          </div>
-
-          <div>
-            <Label>Prerequisites (comma separated)</Label>
-            <Textarea
-              value={Array.isArray(newCourse.prerequisites) ? newCourse.prerequisites.join(', ') : (newCourse.prerequisites || '')}
-              onChange={(e) => setNewCourse(prev => ({ ...prev, prerequisites: e.target.value }))}
-              placeholder="Basic computer knowledge, 12th grade mathematics"
-              rows={2}
-            />
-          </div>
-
-          <div className="space-y-4 border rounded-lg p-4">
-            <h3 className="font-medium text-sm">Syllabus Modules</h3>
+          {/* Section 7: Syllabus Modules */}
+          <div className="space-y-4 border-2 border-indigo-100 rounded-lg p-4 bg-indigo-50/30">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Syllabus Modules</h3>
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <Label>Module Names (comma-separated)</Label>
@@ -1933,8 +2089,9 @@ function CourseManagement() {
                     }));
                     setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                   }}
-                  placeholder="Introduction, Fundamentals, Advanced Topics, Project Work"
+                  placeholder="Frontend Fundamentals, Advanced Frontend, Backend Development, Database & Deployment"
                   rows={2}
+                  className="border-indigo-200 focus:border-indigo-400"
                 />
               </div>
 
@@ -1950,9 +2107,13 @@ function CourseManagement() {
                     })) : [];
                     setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                   }}
-                  placeholder="Basics, Overview; Core Concepts, Theory; Advanced Methods, Techniques; Final Project, Presentation"
+                  placeholder="HTML5, CSS3, JavaScript; React Components, Hooks; Node.js, Express; MongoDB, Deployment"
                   rows={3}
+                  className="border-indigo-200 focus:border-indigo-400"
                 />
+                <p className="text-xs text-gray-500 mt-1">
+                  Separate topics for each module with semicolons (;), and topics within a module with commas (,)
+                </p>
               </div>
 
               <div>
@@ -1967,70 +2128,117 @@ function CourseManagement() {
                     })) : [];
                     setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                   }}
-                  placeholder="2 weeks, 3 weeks, 4 weeks, 1 week"
+                  placeholder="4 weeks, 6 weeks, 6 weeks, 4 weeks"
+                  className="border-indigo-200 focus:border-indigo-400"
                 />
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="certification"
-                checked={newCourse.certification || false}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, certification: e.target.checked }))}
-              />
-              <Label htmlFor="certification">Certification Available</Label>
-            </div>
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="isActive"
-                checked={newCourse.isActive || false}
-                onChange={(e) => setNewCourse(prev => ({ ...prev, isActive: e.target.checked }))}
-              />
-              <Label htmlFor="isActive">Active Course</Label>
+          {/* Section 8: Options */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Options</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="certification"
+                  checked={newCourse.certification || false}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, certification: e.target.checked }))}
+                  className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <Label htmlFor="certification" className="cursor-pointer">Certification Available</Label>
+              </div>
+              <div className="flex items-center space-x-2">
+                <input
+                  type="checkbox"
+                  id="isActive"
+                  checked={newCourse.isActive || false}
+                  onChange={(e) => setNewCourse(prev => ({ ...prev, isActive: e.target.checked }))}
+                  className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <Label htmlFor="isActive" className="cursor-pointer">Active Course</Label>
+              </div>
             </div>
           </div>
 
-          <Button
-            onClick={addCourse}
-            disabled={!newCourse.name || !newCourse.description}
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Course
-          </Button>
+          <div className="flex justify-end pt-4 border-t-2 border-indigo-200">
+            <Button
+              onClick={addCourse}
+              disabled={!newCourse.name || !newCourse.description}
+              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Add Course
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
-      {/* Courses List */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* Premium Courses List */}
+      <div className="space-y-4">
         {courses.map(course => (
-          <Card key={course.id}>
+          <Card key={course.id} className="overflow-hidden border-2 border-gray-200 hover:border-indigo-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-indigo-500 to-purple-500"></div>
             <CardContent className="p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold">{course.name}</h3>
-                  <p className="text-gray-600">{course.shortName} • {course.duration}</p>
-                  <p className="text-sm text-gray-500 mt-1">{course.description}</p>
-                  <div className="flex items-center mt-2 space-x-2">
-                    {course.fees && (
-                      <Badge variant="secondary">₹{course.fees.toLocaleString()}/year</Badge>
-                    )}
-                    <Badge variant={course.isActive ? 'default' : 'outline'}>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-indigo-50">
+                      <BookOpen className="h-5 w-5 text-indigo-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{course.name || 'Unnamed Course'}</h3>
+                      <p className="text-sm text-gray-600">{course.shortName || 'No short name'}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center mt-3 gap-2 flex-wrap">
+                    <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                      <BookOpen className="h-3 w-3 mr-1" />
+                      {course.duration || 'Duration not specified'}
+                    </Badge>
+                    <Badge variant={course.isActive ? 'default' : 'outline'} className={course.isActive ? 'bg-green-100 text-green-800 border-green-300' : 'border-gray-300'}>
                       {course.isActive ? 'Active' : 'Inactive'}
                     </Badge>
+                    {course.fees && (
+                      <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                        <IndianRupee className="h-3 w-3 mr-1" />
+                        ₹{course.fees.toLocaleString()}/year
+                      </Badge>
+                    )}
                     {course.subjects && course.subjects.length > 0 && (
-                      <Badge variant="outline">{course.subjects.length} subjects</Badge>
+                      <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                        <List className="h-3 w-3 mr-1" />
+                        {course.subjects.length} subjects
+                      </Badge>
+                    )}
+                    {course.level && (
+                      <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                        <BarChart2 className="h-3 w-3 mr-1" />
+                        {course.level}
+                      </Badge>
+                    )}
+                    {course.category && (
+                      <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                        <Tag className="h-3 w-3 mr-1" />
+                        {course.category}
+                      </Badge>
+                    )}
+                    {course.mode && (
+                      <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300">
+                        <Globe className="h-3 w-3 mr-1" />
+                        {course.mode}
+                      </Badge>
                     )}
                   </div>
+                  <p className="text-sm text-gray-500 mt-3 line-clamp-2">{course.description || 'No description available.'}</p>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex gap-2">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" onClick={() => startEditingCourse(course)}>
-                        <Edit className="h-4 w-4" />
+                      <Button variant="outline" size="sm" onClick={() => startEditingCourse(course)} className="hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all">
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -2041,230 +2249,308 @@ function CourseManagement() {
                         </DialogDescription>
                       </DialogHeader>
 
-                      <div className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="edit-course-name">Course Name</Label>
-                            <Input
-                              id="edit-course-name"
-                              value={newCourse.name || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, name: e.target.value }))}
-                              placeholder="Enter course name"
-                            />
-                          </div>
+                      <div className="space-y-6 pt-4">
 
-                          <div>
-                            <Label htmlFor="edit-short-name">Short Name</Label>
-                            <Input
-                              id="edit-short-name"
-                              value={newCourse.shortName || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, shortName: e.target.value }))}
-                              placeholder="B.Tech"
-                            />
+                        {/* Section 1: Basic Information */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Basic Information</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <Label>Course Name *</Label>
+                              <Input
+                                value={newCourse.name || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, name: e.target.value }))}
+                                placeholder="Full Stack Web Development"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Short Name</Label>
+                              <Input
+                                value={newCourse.shortName || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, shortName: e.target.value }))}
+                                placeholder="FSWD"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Provider/University *</Label>
+                              <Input
+                                value={newCourse.provider || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, provider: e.target.value }))}
+                                placeholder="TechEd Institute"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Duration *</Label>
+                              <Input
+                                value={newCourse.duration || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, duration: e.target.value }))}
+                                placeholder="6 months"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Eligibility *</Label>
+                              <Input
+                                value={newCourse.eligibility || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, eligibility: e.target.value }))}
+                                placeholder="12th pass or equivalent"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Fees (Annual) *</Label>
+                              <Input
+                                type="number"
+                                value={newCourse.fees || 0}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, fees: parseInt(e.target.value) || 0 }))}
+                                placeholder="25000"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-4">
-                          <div>
-                            <Label htmlFor="edit-duration">Duration</Label>
-                            <Input
-                              id="edit-duration"
-                              value={newCourse.duration || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, duration: e.target.value }))}
-                              placeholder="4 years"
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-fees">Fees (₹/year)</Label>
-                            <Input
-                              id="edit-fees"
-                              type="number"
-                              value={newCourse.fees || 0}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, fees: parseInt(e.target.value) || 0 }))}
-                              placeholder="50000"
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-course-link">Course Link</Label>
-                            <Input
-                              id="edit-course-link"
-                              value={newCourse.courseLink || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, courseLink: e.target.value }))}
-                              placeholder="https://course-link.com"
-                            />
+                        {/* Section 2: Categorization & Details */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Categorization & Details</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                              <Label>Level *</Label>
+                              <Select value={newCourse.level || 'Beginner'} onValueChange={(value) => setNewCourse(prev => ({ ...prev, level: value }))}>
+                                <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Beginner">Beginner</SelectItem>
+                                  <SelectItem value="Intermediate">Intermediate</SelectItem>
+                                  <SelectItem value="Advanced">Advanced</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label>Category *</Label>
+                              <Select value={newCourse.category || 'Technology'} onValueChange={(value) => setNewCourse(prev => ({ ...prev, category: value }))}>
+                                <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Technology">Technology</SelectItem>
+                                  <SelectItem value="Design">Design</SelectItem>
+                                  <SelectItem value="Business">Business</SelectItem>
+                                  <SelectItem value="Science">Science</SelectItem>
+                                  <SelectItem value="Arts">Arts</SelectItem>
+                                  <SelectItem value="Engineering">Engineering</SelectItem>
+                                  <SelectItem value="Medical">Medical</SelectItem>
+                                  <SelectItem value="Law">Law</SelectItem>
+                                  <SelectItem value="Commerce">Commerce</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div>
+                              <Label>Mode *</Label>
+                              <Select value={newCourse.mode || 'Online'} onValueChange={(value) => setNewCourse(prev => ({ ...prev, mode: value }))}>
+                                <SelectTrigger className="border-indigo-200 focus:border-indigo-400">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="Online">Online</SelectItem>
+                                  <SelectItem value="Offline">Offline</SelectItem>
+                                  <SelectItem value="Hybrid">Hybrid</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
                           </div>
                         </div>
 
-                        <div>
-                          <Label htmlFor="edit-course-description">Description</Label>
-                          <Textarea
-                            id="edit-course-description"
-                            value={newCourse.description || ''}
-                            onChange={(e) => setNewCourse(prev => ({ ...prev, description: e.target.value }))}
-                            placeholder="Enter course description"
-                            rows={3}
-                          />
+                        {/* Section 3: Ratings & Enrollment */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Ratings & Enrollment</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                              <Label>Rating (0-5)</Label>
+                              <Input
+                                type="number"
+                                min="0"
+                                max="5"
+                                step="0.1"
+                                value={newCourse.rating || 0}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, rating: parseFloat(e.target.value) || 0 }))}
+                                placeholder="4.5"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Students Enrolled</Label>
+                              <Input
+                                type="number"
+                                value={newCourse.studentsEnrolled || 0}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, studentsEnrolled: parseInt(e.target.value) || 0 }))}
+                                placeholder="1000"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Image URL (Optional)</Label>
+                              <Input
+                                type="url"
+                                value={newCourse.image || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, image: e.target.value }))}
+                                placeholder="https://example.com/course-image.jpg"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                          </div>
                         </div>
 
-                        <div>
-                          <Label htmlFor="edit-eligibility">Eligibility</Label>
-                          <Input
-                            id="edit-eligibility"
-                            value={newCourse.eligibility || ''}
-                            onChange={(e) => setNewCourse(prev => ({ ...prev, eligibility: e.target.value }))}
-                            placeholder="12th Pass with PCM"
-                          />
+                        {/* Section 4: Course Links & Stream */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Course Links & Stream</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <Label>Course Link (External URL)</Label>
+                              <Input
+                                type="url"
+                                value={newCourse.courseLink || ''}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, courseLink: e.target.value }))}
+                                placeholder="https://example.com/course-page"
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                              <p className="text-xs text-gray-500 mt-1">
+                                External course provider's enrollment page
+                              </p>
+                            </div>
+                            <div>
+                              <Label>Suitable for Streams</Label>
+                              <div className="flex flex-wrap gap-3 mt-2 p-3 border rounded-md border-indigo-200">
+                                {(['Science', 'Commerce', 'Arts', 'Vocational'] as const).map((streamOption) => {
+                                  const streamValue = streamOption.toLowerCase() as Stream;
+                                  return (
+                                    <div key={streamOption} className="flex items-center space-x-2">
+                                      <input
+                                        type="checkbox"
+                                        id={`edit-stream-${streamOption}`}
+                                        checked={Array.isArray(newCourse.stream) && newCourse.stream.includes(streamValue)}
+                                        onChange={(e) => {
+                                          const currentStream = Array.isArray(newCourse.stream) ? newCourse.stream : [];
+                                          if (e.target.checked) {
+                                            setNewCourse(prev => ({ ...prev, stream: [...currentStream, streamValue] }));
+                                          } else {
+                                            setNewCourse(prev => ({ ...prev, stream: currentStream.filter(s => s !== streamValue) }));
+                                          }
+                                        }}
+                                        className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                                      />
+                                      <Label htmlFor={`edit-stream-${streamOption}`} className="cursor-pointer text-sm font-normal">
+                                        {streamOption}
+                                      </Label>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        {/* Section 5: Description */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Description</h3>
                           <div>
-                            <Label htmlFor="edit-subjects">Subjects (comma-separated)</Label>
+                            <Label>Course Description *</Label>
                             <Textarea
-                              id="edit-subjects"
-                              value={(newCourse.subjects && Array.isArray(newCourse.subjects)) ? newCourse.subjects.join(', ') : ''}
-                              onChange={(e) => setNewCourse(prev => ({
-                                ...prev,
-                                subjects: e.target.value.split(',').map(s => s.trim()).filter(s => s)
-                              }))}
-                              placeholder="Mathematics, Physics, Chemistry"
-                              rows={2}
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-skills">Skills (comma-separated)</Label>
-                            <Textarea
-                              id="edit-skills"
-                              value={(newCourse.skills && Array.isArray(newCourse.skills)) ? newCourse.skills.join(', ') : ''}
-                              onChange={(e) => setNewCourse(prev => ({
-                                ...prev,
-                                skills: e.target.value.split(',').map(s => s.trim()).filter(s => s)
-                              }))}
-                              placeholder="Problem Solving, Critical Thinking"
-                              rows={2}
+                              value={newCourse.description || ''}
+                              onChange={(e) => setNewCourse(prev => ({ ...prev, description: e.target.value }))}
+                              placeholder="Master modern web development with this comprehensive course covering frontend and backend technologies..."
+                              rows={4}
+                              className="border-indigo-200 focus:border-indigo-400"
                             />
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="edit-prerequisites">Prerequisites (comma-separated)</Label>
-                            <Textarea
-                              id="edit-prerequisites"
-                              value={(newCourse.prerequisites && Array.isArray(newCourse.prerequisites)) ? newCourse.prerequisites.join(', ') : ''}
-                              onChange={(e) => setNewCourse(prev => ({
-                                ...prev,
-                                prerequisites: e.target.value.split(',').map(s => s.trim()).filter(s => s)
-                              }))}
-                              placeholder="Basic Math, English"
-                              rows={2}
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-career-prospects">Career Prospects (comma-separated)</Label>
-                            <Textarea
-                              id="edit-career-prospects"
-                              value={(newCourse.careerProspects && Array.isArray(newCourse.careerProspects)) ? newCourse.careerProspects.join(', ') : ''}
-                              onChange={(e) => setNewCourse(prev => ({
-                                ...prev,
-                                careerProspects: e.target.value.split(',').map(s => s.trim()).filter(s => s)
-                              }))}
-                              placeholder="Software Engineer, Data Analyst"
-                              rows={2}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-4">
-                          <div>
-                            <Label htmlFor="edit-provider">Provider</Label>
-                            <Input
-                              id="edit-provider"
-                              value={newCourse.provider || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, provider: e.target.value }))}
-                              placeholder="Institution/Platform name"
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-level">Level</Label>
-                            <Select
-                              value={newCourse.level || 'Beginner'}
-                              onValueChange={(value) => setNewCourse(prev => ({ ...prev, level: value }))}
-                            >
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="Beginner">Beginner</SelectItem>
-                                <SelectItem value="Intermediate">Intermediate</SelectItem>
-                                <SelectItem value="Advanced">Advanced</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-category">Category</Label>
-                            <Input
-                              id="edit-category"
-                              value={newCourse.category || ''}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, category: e.target.value }))}
-                              placeholder="Technology, Business, Arts"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor="edit-mode">Mode</Label>
-                            <Select
-                              value={newCourse.mode || 'Online'}
-                              onValueChange={(value) => setNewCourse(prev => ({ ...prev, mode: value }))}
-                            >
-
-                              <SelectContent>
-                                <SelectItem value="Online">Online</SelectItem>
-                                <SelectItem value="Offline">Offline</SelectItem>
-                                <SelectItem value="Hybrid">Hybrid</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-rating">Rating (0-5)</Label>
-                            <Input
-                              id="edit-rating"
-                              type="number"
-                              min="0"
-                              max="5"
-                              step="0.1"
-                              value={newCourse.rating || 0}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, rating: parseFloat(e.target.value) || 0 }))}
-                              placeholder="4.5"
-                            />
+                        {/* Section 6: Academic Details */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Academic Details</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <Label>Subjects (comma separated)</Label>
+                              <Textarea
+                                value={(newCourse.subjects && Array.isArray(newCourse.subjects)) ? newCourse.subjects.join(', ') : ''}
+                                onChange={(e) => setNewCourse(prev => ({
+                                  ...prev,
+                                  subjects: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                                }))}
+                                placeholder="HTML5 & CSS3, JavaScript ES6+, React.js, Node.js"
+                                rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Skills Gained (comma separated)</Label>
+                              <Textarea
+                                value={(newCourse.skills && Array.isArray(newCourse.skills)) ? newCourse.skills.join(', ') : ''}
+                                onChange={(e) => setNewCourse(prev => ({
+                                  ...prev,
+                                  skills: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                                }))}
+                                placeholder="Frontend Development, Backend Development, Database Management"
+                                rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Prerequisites (comma separated)</Label>
+                              <Textarea
+                                value={(newCourse.prerequisites && Array.isArray(newCourse.prerequisites)) ? newCourse.prerequisites.join(', ') : ''}
+                                onChange={(e) => setNewCourse(prev => ({
+                                  ...prev,
+                                  prerequisites: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                                }))}
+                                placeholder="Basic computer knowledge, Logical thinking"
+                                rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>Career Prospects (comma separated)</Label>
+                              <Textarea
+                                value={(newCourse.careerProspects && Array.isArray(newCourse.careerProspects)) ? newCourse.careerProspects.join(', ') : ''}
+                                onChange={(e) => setNewCourse(prev => ({
+                                  ...prev,
+                                  careerProspects: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                                }))}
+                                placeholder="Full Stack Developer, Frontend Developer, Backend Developer"
+                                rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                            </div>
+                            <div>
+                              <Label>What's Included in Course (comma separated)</Label>
+                              <Textarea
+                                value={(newCourse.courseIncludes && Array.isArray(newCourse.courseIncludes)) ? newCourse.courseIncludes.join(', ') : ''}
+                                onChange={(e) => setNewCourse(prev => ({
+                                  ...prev,
+                                  courseIncludes: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                                }))}
+                                placeholder="Video lectures, Downloadable resources, Certificate of completion, Mobile & desktop access, Lifetime access"
+                                rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
+                              />
+                              <p className="text-xs text-gray-500 mt-1">
+                                List what students will get with this course (e.g., Video lectures, Certificate, etc.)
+                              </p>
+                            </div>
                           </div>
                         </div>
 
-                        <div>
-                          <Label htmlFor="edit-image">Image URL (Optional)</Label>
-                          <Input
-                            id="edit-image"
-                            value={newCourse.image || ''}
-                            onChange={(e) => setNewCourse(prev => ({ ...prev, image: e.target.value }))}
-                            placeholder="https://example.com/course-image.jpg"
-                          />
-                        </div>
-
-                        <div className="space-y-4 border rounded-lg p-4">
-                          <h3 className="font-medium text-sm">Syllabus Modules</h3>
+                        {/* Section 7: Syllabus Modules */}
+                        <div className="space-y-4 border-2 border-indigo-100 rounded-lg p-4 bg-indigo-50/30">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Syllabus Modules</h3>
                           <div className="grid grid-cols-1 gap-4">
                             <div>
-                              <Label htmlFor="edit-module-names">Module Names (comma-separated)</Label>
+                              <Label>Module Names (comma-separated)</Label>
                               <Textarea
-                                id="edit-module-names"
                                 value={Array.isArray(newCourse.syllabus) ? newCourse.syllabus.map(module => module.module).join(', ') : ''}
                                 onChange={(e) => {
                                   const moduleNames = e.target.value.split(',').map(s => s.trim()).filter(s => s);
@@ -2276,15 +2562,15 @@ function CourseManagement() {
                                   }));
                                   setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                                 }}
-                                placeholder="Introduction, Fundamentals, Advanced Topics, Project Work"
+                                placeholder="Frontend Fundamentals, Advanced Frontend, Backend Development, Database & Deployment"
                                 rows={2}
+                                className="border-indigo-200 focus:border-indigo-400"
                               />
                             </div>
 
                             <div>
-                              <Label htmlFor="edit-module-topics">Module Topics (semicolon-separated for each module)</Label>
+                              <Label>Module Topics (semicolon-separated for each module)</Label>
                               <Textarea
-                                id="edit-module-topics"
                                 value={Array.isArray(newCourse.syllabus) ? newCourse.syllabus.map(module => module.topics?.join(', ') || '').join('; ') : ''}
                                 onChange={(e) => {
                                   const topicsByModule = e.target.value.split(';').map(s => s.trim());
@@ -2294,15 +2580,18 @@ function CourseManagement() {
                                   })) : [];
                                   setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                                 }}
-                                placeholder="Basics, Overview; Core Concepts, Theory; Advanced Methods, Techniques; Final Project, Presentation"
+                                placeholder="HTML5, CSS3, JavaScript; React Components, Hooks; Node.js, Express; MongoDB, Deployment"
                                 rows={3}
+                                className="border-indigo-200 focus:border-indigo-400"
                               />
+                              <p className="text-xs text-gray-500 mt-1">
+                                Separate topics for each module with semicolons (;), and topics within a module with commas (,)
+                              </p>
                             </div>
 
                             <div>
-                              <Label htmlFor="edit-module-durations">Module Durations (comma-separated, matching order above)</Label>
+                              <Label>Module Durations (comma-separated, matching order above)</Label>
                               <Input
-                                id="edit-module-durations"
                                 value={Array.isArray(newCourse.syllabus) ? newCourse.syllabus.map(module => module.duration || '').join(', ') : ''}
                                 onChange={(e) => {
                                   const durations = e.target.value.split(',').map(s => s.trim());
@@ -2312,40 +2601,46 @@ function CourseManagement() {
                                   })) : [];
                                   setNewCourse(prev => ({ ...prev, syllabus: updatedModules }));
                                 }}
-                                placeholder="2 weeks, 3 weeks, 4 weeks, 1 week"
+                                placeholder="4 weeks, 6 weeks, 6 weeks, 4 weeks"
+                                className="border-indigo-200 focus:border-indigo-400"
                               />
                             </div>
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              id="edit-certification"
-                              checked={newCourse.certification || false}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, certification: e.target.checked }))}
-                            />
-                            <Label htmlFor="edit-certification">Certification Available</Label>
-                          </div>
-
-                          <div className="flex items-center space-x-2">
-                            <input
-                              type="checkbox"
-                              id="edit-active"
-                              checked={newCourse.isActive || false}
-                              onChange={(e) => setNewCourse(prev => ({ ...prev, isActive: e.target.checked }))}
-                            />
-                            <Label htmlFor="edit-active">Active Course</Label>
+                        {/* Section 8: Options */}
+                        <div className="space-y-4">
+                          <h3 className="text-lg font-semibold text-indigo-900 border-b-2 border-indigo-200 pb-2">Options</h3>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                id="edit-certification"
+                                checked={newCourse.certification || false}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, certification: e.target.checked }))}
+                                className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                              />
+                              <Label htmlFor="edit-certification" className="cursor-pointer">Certification Available</Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <input
+                                type="checkbox"
+                                id="edit-active"
+                                checked={newCourse.isActive || false}
+                                onChange={(e) => setNewCourse(prev => ({ ...prev, isActive: e.target.checked }))}
+                                className="rounded border-indigo-300 text-indigo-600 focus:ring-indigo-500"
+                              />
+                              <Label htmlFor="edit-active" className="cursor-pointer">Active Course</Label>
+                            </div>
                           </div>
                         </div>
 
-                        <div className="flex justify-end space-x-2 pt-4">
+                        <div className="flex justify-end space-x-2 pt-4 border-t-2 border-indigo-200">
                           <Button variant="outline" onClick={cancelEditingCourse}>
                             <X className="h-4 w-4 mr-2" />
                             Cancel
                           </Button>
-                          <Button onClick={updateCourse}>
+                          <Button onClick={updateCourse} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700">
                             <Save className="h-4 w-4 mr-2" />
                             Update Course
                           </Button>
@@ -2354,8 +2649,9 @@ function CourseManagement() {
                     </DialogContent>
                   </Dialog>
 
-                  <Button variant="destructive" size="sm" onClick={() => deleteCourse(course.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="destructive" size="sm" onClick={() => deleteCourse(course.id)} className="hover:bg-red-600 transition-all">
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
                 </div>
               </div>
@@ -2552,12 +2848,17 @@ function CareerManagement() {
         <Badge variant="secondary">{careers.length} career paths</Badge>
       </div>
 
-      {/* Add New Career */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center">
-            <Plus className="h-5 w-5 mr-2" />
-            Add New Career Path
+      {/* Premium Add New Career Form */}
+      <Card className="border-2 border-transparent bg-gradient-to-br from-white to-gray-50 hover:border-orange-200 transition-all duration-300 shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-orange-50 to-amber-50 border-b-2 border-orange-100">
+          <CardTitle className="flex items-center text-orange-800">
+            <div className="p-2 rounded-lg bg-orange-100 mr-3">
+              <Plus className="h-5 w-5 text-orange-600" />
+            </div>
+            <div>
+              <span className="text-xl">Add New Career Path</span>
+              <p className="text-sm font-normal text-gray-600 mt-1">Fill in the details to add a new career path option</p>
+            </div>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -2781,31 +3082,45 @@ function CareerManagement() {
         </CardContent>
       </Card>
 
-      {/* Careers List */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* Premium Careers List */}
+      <div className="space-y-4">
         {careers.map(career => (
-          <Card key={career.id}>
+          <Card key={career.id} className="overflow-hidden border-2 border-gray-200 hover:border-orange-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-orange-500 to-amber-500"></div>
             <CardContent className="p-6">
               <div className="flex justify-between items-start">
-                <div>
-                  <h3 className="text-lg font-semibold">{career.title}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{career.description}</p>
-                  <div className="flex items-center mt-2 space-x-2">
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-orange-50">
+                      <Briefcase className="h-5 w-5 text-orange-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">{career.title || 'Unnamed Career'}</h3>
+                      <p className="text-sm text-gray-600">Career Path</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center mt-3 gap-2 flex-wrap">
                     {career.averageSalary && (
-                      <Badge variant="secondary">
+                      <Badge className="bg-orange-100 text-orange-800 border-orange-300">
+                        <IndianRupee className="h-3 w-3 mr-1" />
                         ₹{career.averageSalary.min?.toLocaleString()} - ₹{career.averageSalary.max?.toLocaleString()}
                       </Badge>
                     )}
                     {career.requiredSkills && career.requiredSkills.length > 0 && (
-                      <Badge variant="outline">{career.requiredSkills.length} skills required</Badge>
+                      <Badge className="bg-orange-100 text-orange-800 border-orange-300">
+                        <List className="h-3 w-3 mr-1" />
+                        {career.requiredSkills.length} skills
+                      </Badge>
                     )}
                   </div>
+                  <p className="text-sm text-gray-500 mt-3 line-clamp-2">{career.description || 'No description available.'}</p>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex gap-2">
                   <Dialog>
                     <DialogTrigger asChild>
-                      <Button variant="outline" size="sm" onClick={() => startEditingCareer(career)}>
-                        <Edit className="h-4 w-4" />
+                      <Button variant="outline" size="sm" onClick={() => startEditingCareer(career)} className="hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all">
+                        <Edit className="h-4 w-4 mr-1" />
+                        Edit
                       </Button>
                     </DialogTrigger>
                     <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
@@ -3084,8 +3399,9 @@ function CareerManagement() {
                     </DialogContent>
                   </Dialog>
 
-                  <Button variant="destructive" size="sm" onClick={() => deleteCareer(career.id)}>
-                    <Trash2 className="h-4 w-4" />
+                  <Button variant="destructive" size="sm" onClick={() => deleteCareer(career.id)} className="hover:bg-red-600 transition-all">
+                    <Trash2 className="h-4 w-4 mr-1" />
+                    Delete
                   </Button>
                 </div>
               </div>
@@ -3201,204 +3517,213 @@ function UserManagement() {
         <Badge variant="secondary">{users.length} users</Badge>
       </div>
 
-      {/* Users List */}
-      <div className="grid grid-cols-1 gap-4">
+      {/* Premium Users List */}
+      <div className="space-y-4">
         {users.map(user => (
-          <Card key={user.uid}>
-            <CardContent className="p-6">
-              <div className="flex justify-between items-start">
-                <div className="flex items-center space-x-4">
-                  <div className="h-12 w-12 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Users className="h-6 w-6 text-blue-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold">{user.displayName || 'Unnamed User'}</h3>
-                    <p className="text-gray-600">{user.email}</p>
-                    <div className="flex items-center mt-2 space-x-2">
-                      {user.class && (
-                        <Badge variant="outline">Class {user.class}</Badge>
-                      )}
-                      {user.location && (
-                        <Badge variant="outline">{user.location}</Badge>
-                      )}
-                      {user.academicInterests && user.academicInterests.length > 0 && (
-                        <Badge variant="secondary">{user.academicInterests.length} interests</Badge>
-                      )}
+          <Card key={user.uid} className="overflow-hidden border-2 border-gray-200 hover:border-blue-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-blue-500 to-cyan-500"></div>
+            <CardContent className="p-4 sm:p-6">
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-blue-50 flex-shrink-0">
+                      <Users className="h-5 w-5 text-blue-600" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-base sm:text-lg font-semibold text-gray-900 truncate">{user.displayName || 'Unnamed User'}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600 truncate">{user.email}</p>
                     </div>
                   </div>
+                  <div className="flex items-center mt-3 gap-2 flex-wrap">
+                    {user.class && (
+                      <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs">
+                        <GraduationCap className="h-3 w-3 mr-1" />
+                        Class {user.class}
+                      </Badge>
+                    )}
+                    {user.location && (
+                      <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs">
+                        {user.location}
+                      </Badge>
+                    )}
+                    {user.academicInterests && user.academicInterests.length > 0 && (
+                      <Badge className="bg-blue-100 text-blue-800 border-blue-300 text-xs">
+                        <List className="h-3 w-3 mr-1" />
+                        {user.academicInterests.length} interests
+                      </Badge>
+                    )}
+                  </div>
                 </div>
-                <div className="flex flex-col items-end space-y-2">
-                  <div className="flex space-x-2">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <Button variant="outline" size="sm" onClick={() => startEditingUser(user)}>
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                        <DialogHeader>
-                          <DialogTitle>Edit User</DialogTitle>
-                          <DialogDescription>
-                            Update user information below.
-                          </DialogDescription>
-                        </DialogHeader>
+                <div className="flex gap-2 flex-shrink-0 self-start sm:self-auto">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm" onClick={() => startEditingUser(user)} className="hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 transition-all text-xs sm:text-sm">
+                        <Edit className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-1" />
+                        <span className="hidden sm:inline">Edit</span>
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                      <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">Edit User</DialogTitle>
+                        <DialogDescription>
+                          Update user information and profile details
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div>
+                          <Label htmlFor="edit-name">Display Name</Label>
+                          <Input
+                            id="edit-name"
+                            value={editUser.displayName || ''}
+                            onChange={(e) => setEditUser(prev => ({ ...prev, displayName: e.target.value }))}
+                            placeholder="Enter display name"
+                          />
+                        </div>
 
-                        <div className="space-y-4">
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <Label htmlFor="edit-display-name">Display Name</Label>
-                              <Input
-                                id="edit-display-name"
-                                value={editUser.displayName || ''}
-                                onChange={(e) => setEditUser(prev => ({ ...prev, displayName: e.target.value }))}
-                                placeholder="Enter display name"
-                              />
-                            </div>
+                        <div>
+                          <Label htmlFor="edit-email">Email (Read Only)</Label>
+                          <Input
+                            id="edit-email"
+                            value={editUser.email || ''}
+                            readOnly
+                            className="bg-gray-50"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Email cannot be changed from admin panel
+                          </p>
+                        </div>
 
-                            <div>
-                              <Label htmlFor="edit-email">Email</Label>
-                              <Input
-                                id="edit-email"
-                                type="email"
-                                value={editUser.email || ''}
-                                onChange={(e) => setEditUser(prev => ({ ...prev, email: e.target.value }))}
-                                placeholder="Enter email"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-4">
-                            <div>
-                              <Label htmlFor="edit-age">Age</Label>
-                              <Input
-                                id="edit-age"
-                                type="number"
-                                value={editUser.age || ''}
-                                onChange={(e) => setEditUser(prev => ({ ...prev, age: parseInt(e.target.value) || undefined }))}
-                                placeholder="Enter age"
-                              />
-                            </div>
-
-                            <div>
-                              <Label htmlFor="edit-class">Class</Label>
-                              <Select
-                                value={editUser.class || ''}
-                                onValueChange={(value) => setEditUser(prev => ({ ...prev, class: value as '10' | '12' }))}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select class" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="10">10th</SelectItem>
-                                  <SelectItem value="12">12th</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-
-                            <div>
-                              <Label htmlFor="edit-gender">Gender</Label>
-                              <Select
-                                value={editUser.gender || ''}
-                                onValueChange={(value) => setEditUser(prev => ({ ...prev, gender: value as 'male' | 'female' | 'other' }))}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select gender" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="male">Male</SelectItem>
-                                  <SelectItem value="female">Female</SelectItem>
-                                  <SelectItem value="other">Other</SelectItem>
-                                  <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="edit-class">Class</Label>
+                            <Select
+                              value={editUser.class || ''}
+                              onValueChange={(value) => setEditUser(prev => ({ ...prev, class: value as '10' | '12' }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select class" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="10">10th</SelectItem>
+                                <SelectItem value="12">12th</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
 
                           <div>
-                            <Label htmlFor="edit-location">Location</Label>
-                            <Input
-                              id="edit-location"
-                              value={editUser.location || ''}
-                              onChange={(e) => setEditUser(prev => ({ ...prev, location: e.target.value }))}
-                              placeholder="Enter location"
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-interests">Academic Interests (comma-separated)</Label>
-                            <Textarea
-                              id="edit-interests"
-                              value={(editUser.academicInterests && Array.isArray(editUser.academicInterests)) ? editUser.academicInterests.join(', ') : ''}
-                              onChange={(e) => setEditUser(prev => ({
-                                ...prev,
-                                academicInterests: e.target.value.split(',').map(s => s.trim()).filter(s => s)
-                              }))}
-                              placeholder="Science, Technology, Arts"
-                              rows={2}
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-photo-url">Photo URL (Optional)</Label>
-                            <Input
-                              id="edit-photo-url"
-                              value={editUser.photoURL || ''}
-                              onChange={(e) => setEditUser(prev => ({ ...prev, photoURL: e.target.value }))}
-                              placeholder="https://example.com/photo.jpg"
-                            />
-                          </div>
-
-                          <div>
-                            <Label htmlFor="edit-quiz-results">Quiz Results (JSON format - Read Only)</Label>
-                            <Textarea
-                              id="edit-quiz-results"
-                              value={editUser.quizResults ? JSON.stringify(editUser.quizResults, null, 2) : 'No quiz results'}
-                              readOnly
-                              rows={3}
-                              className="bg-gray-50"
-                            />
-                            <p className="text-xs text-gray-500 mt-1">
-                              Quiz results are read-only and managed by the quiz system
-                            </p>
-                          </div>
-
-                          <div className="flex justify-end space-x-2 pt-4">
-                            <Button variant="outline" onClick={cancelEditingUser}>
-                              <X className="h-4 w-4 mr-2" />
-                              Cancel
-                            </Button>
-                            <Button onClick={updateUser}>
-                              <Save className="h-4 w-4 mr-2" />
-                              Update User
-                            </Button>
+                            <Label htmlFor="edit-gender">Gender</Label>
+                            <Select
+                              value={editUser.gender || ''}
+                              onValueChange={(value) => setEditUser(prev => ({ ...prev, gender: value as 'male' | 'female' | 'other' }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select gender" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="male">Male</SelectItem>
+                                <SelectItem value="female">Female</SelectItem>
+                                <SelectItem value="other">Other</SelectItem>
+                                <SelectItem value="prefer-not-to-say">Prefer not to say</SelectItem>
+                              </SelectContent>
+                            </Select>
                           </div>
                         </div>
-                      </DialogContent>
-                    </Dialog>
 
-                    <Button variant="destructive" size="sm" onClick={() => deleteUser(user.uid)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                  <p className="text-sm text-gray-500">
-                    Joined: {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'Unknown'}
-                  </p>
+                        <div>
+                          <Label htmlFor="edit-age">Age</Label>
+                          <Input
+                            id="edit-age"
+                            type="number"
+                            value={editUser.age || ''}
+                            onChange={(e) => setEditUser(prev => ({ ...prev, age: parseInt(e.target.value) || undefined }))}
+                            placeholder="Enter age"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-location">Location</Label>
+                          <Input
+                            id="edit-location"
+                            value={editUser.location || ''}
+                            onChange={(e) => setEditUser(prev => ({ ...prev, location: e.target.value }))}
+                            placeholder="Enter location"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-interests">Academic Interests (comma-separated)</Label>
+                          <Textarea
+                            id="edit-interests"
+                            value={(editUser.academicInterests && Array.isArray(editUser.academicInterests)) ? editUser.academicInterests.join(', ') : ''}
+                            onChange={(e) => setEditUser(prev => ({
+                              ...prev,
+                              academicInterests: e.target.value.split(',').map(s => s.trim()).filter(s => s)
+                            }))}
+                            placeholder="Science, Technology, Arts"
+                            rows={2}
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-photo-url">Photo URL (Optional)</Label>
+                          <Input
+                            id="edit-photo-url"
+                            value={editUser.photoURL || ''}
+                            onChange={(e) => setEditUser(prev => ({ ...prev, photoURL: e.target.value }))}
+                            placeholder="https://example.com/photo.jpg"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="edit-quiz-results">Quiz Results (JSON format - Read Only)</Label>
+                          <Textarea
+                            id="edit-quiz-results"
+                            value={editUser.quizResults ? JSON.stringify(editUser.quizResults, null, 2) : 'No quiz results'}
+                            readOnly
+                            rows={3}
+                            className="bg-gray-50"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Quiz results are read-only and managed by the quiz system
+                          </p>
+                        </div>
+
+                        <div className="flex justify-end space-x-2 pt-4">
+                          <Button variant="outline" onClick={cancelEditingUser}>
+                            <X className="h-4 w-4 mr-2" />
+                            Cancel
+                          </Button>
+                          <Button onClick={updateUser}>
+                            <Save className="h-4 w-4 mr-2" />
+                            Update User
+                          </Button>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  <Button variant="destructive" size="sm" onClick={() => deleteUser(user.uid)} className="hover:bg-red-600 transition-all text-xs sm:text-sm">
+                    <Trash2 className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-1" />
+                    <span className="hidden sm:inline">Delete</span>
+                  </Button>
                 </div>
               </div>
             </CardContent>
           </Card>
         ))}
-        {users.length === 0 && (
-          <Card>
-            <CardContent className="p-12 text-center">
-              <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No Users Found</h3>
-              <p className="text-gray-500">Users will appear here once they register.</p>
-            </CardContent>
-          </Card>
-        )}
-      </div>
-    </div>
+        {
+          users.length === 0 && (
+            <Card>
+              <CardContent className="p-12 text-center">
+                <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-medium text-gray-900 mb-2">No Users Found</h3>
+                <p className="text-gray-500">Users will appear here once they register.</p>
+              </CardContent>
+            </Card>
+          )
+        }
+      </div >
+    </div >
   );
 }
 
@@ -3523,10 +3848,18 @@ function ResourceManagement() {
         <p className="text-sm text-gray-600">{resources.length} resources</p>
       </div>
 
-      {/* Add New Resource Form */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Add New Resource</CardTitle>
+      {/* Premium Add New Resource Form */}
+      <Card className="border-2 border-transparent bg-gradient-to-br from-white to-gray-50 hover:border-purple-200 transition-all duration-300 shadow-lg">
+        <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 border-b-2 border-purple-100">
+          <CardTitle className="flex items-center text-purple-800">
+            <div className="p-2 rounded-lg bg-purple-100 mr-3">
+              <Plus className="h-5 w-5 text-purple-600" />
+            </div>
+            <div>
+              <span className="text-xl">Add New Resource</span>
+              <p className="text-sm font-normal text-gray-600 mt-1">Fill in the details to add a new educational resource</p>
+            </div>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3631,10 +3964,11 @@ function ResourceManagement() {
         </CardContent>
       </Card>
 
-      {/* Resources List */}
+      {/* Premium Resources List */}
       <div className="space-y-4">
         {resources.map((resource) => (
-          <Card key={resource.id}>
+          <Card key={resource.id} className="overflow-hidden border-2 border-gray-200 hover:border-purple-300 hover:shadow-xl transition-all duration-300">
+            <div className="h-2 bg-gradient-to-r from-purple-500 to-pink-500"></div>
             <CardContent className="p-6">
               {editing === resource.id ? (
                 <div className="space-y-4">
@@ -3775,13 +4109,9 @@ function ResourceManagement() {
                     >
                       <Edit className="h-4 w-4" />
                     </Button>
-                    <Button
-                      onClick={() => deleteResource(resource.id)}
-                      variant="outline"
-                      size="sm"
-                      className="text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="h-4 w-4" />
+                    <Button variant="destructive" size="sm" onClick={() => deleteResource(resource.id)} className="hover:bg-red-600 transition-all">
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Delete
                     </Button>
                   </div>
                 </div>
@@ -3963,60 +4293,66 @@ export default function AdminPanel() {
 
   return (
     <AdminRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-slate-50">
         <Navbar />
 
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-6 sm:mb-8"
-          >
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
-              <div>
-                <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">Admin Panel</h1>
-                <p className="text-sm sm:text-base text-gray-600">Manage colleges, scholarships, and platform content</p>
-              </div>
-              <Badge variant="secondary" className="bg-blue-100 text-blue-800 self-start sm:self-center">
-                <Shield className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
-                Administrator
-              </Badge>
-            </div>
-          </motion.div>
+        {/* Hero Section with Gradient */}
+        <div className="bg-gradient-to-br from-slate-700 via-gray-800 to-blue-900 text-white py-12 sm:py-16 mb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center"
+            >
+              <Shield className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 opacity-90" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
+                Admin Dashboard
+              </h1>
+              <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto">
+                Manage colleges, courses, scholarships, and platform content
+              </p>
+            </motion.div>
+          </div>
+        </div>
 
-          {/* Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 sm:space-y-6">
-            <div className="w-full overflow-x-auto">
-              <TabsList className="grid w-full grid-cols-3 md:grid-cols-7 gap-1 h-auto p-1 min-w-max">
-                <TabsTrigger value="overview" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+
+          {/* Enhanced Tabs with Premium Styling */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <div className="w-full overflow-x-auto -mt-16 relative z-10">
+              <TabsList className="grid w-full grid-cols-3 md:grid-cols-7 gap-2 h-14 p-2 min-w-max bg-gradient-to-r from-slate-200 via-blue-100 to-indigo-100 rounded-xl shadow-lg w-full h-full">
+                <TabsTrigger value="overview" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span className="hidden sm:inline">Overview</span>
                   <span className="sm:hidden">Stats</span>
                 </TabsTrigger>
-                <TabsTrigger value="colleges" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="colleges" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <Building2 className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span>Colleges</span>
                 </TabsTrigger>
-                <TabsTrigger value="courses" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="courses" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <BookOpen className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span>Courses</span>
                 </TabsTrigger>
-                <TabsTrigger value="careers" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="careers" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <Briefcase className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span>Careers</span>
                 </TabsTrigger>
-                <TabsTrigger value="scholarships" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="scholarships" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <Trophy className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span className="hidden sm:inline">Scholarships</span>
                   <span className="sm:hidden">Awards</span>
                 </TabsTrigger>
-                <TabsTrigger value="resources" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="resources" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <Database className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span>Resources</span>
                 </TabsTrigger>
-                <TabsTrigger value="users" className="flex items-center justify-center text-xs sm:text-sm px-2 sm:px-3 py-2 h-auto whitespace-nowrap">
+                <TabsTrigger value="categories" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
+                  <Tag className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
+                  <span>Categories</span>
+                </TabsTrigger>
+                <TabsTrigger value="users" className="flex items-center justify-center text-xs sm:text-sm px-3 sm:px-4 py-3 h-auto whitespace-nowrap data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:text-slate-800 data-[state=active]:scale-105 font-semibold transition-all duration-200 rounded-lg">
                   <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2 flex-shrink-0" />
                   <span>Users</span>
                 </TabsTrigger>
@@ -4041,74 +4377,61 @@ export default function AdminPanel() {
                   Refresh Now
                 </Button>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Total Users</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.totalUsers.toLocaleString()}</p>
-                      </div>
-                      <Users className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Total Colleges</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.totalColleges.toLocaleString()}</p>
-                      </div>
-                      <Building2 className="h-6 w-6 sm:h-8 sm:w-8 text-green-600" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Total Courses</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.totalCourses.toLocaleString()}</p>
-                      </div>
-                      <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-600" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Career Paths</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.totalCareers.toLocaleString()}</p>
-                      </div>
-                      <Briefcase className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Total Scholarships</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.totalScholarships.toLocaleString()}</p>
-                        <p className="text-xs text-green-600 mt-1">{stats.activeScholarships} active</p>
-                      </div>
-                      <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600" />
-                    </div>
-                  </CardContent>
-                </Card>
-                <Card>
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="text-sm font-medium text-gray-600">Quiz Completions</p>
-                        <p className="text-xl sm:text-2xl font-bold">{stats.quizCompletions.toLocaleString()}</p>
-                      </div>
-                      <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-purple-600" />
-                    </div>
-                  </CardContent>
-                </Card>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 hover:border-blue-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <Users className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalUsers.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Total Users</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <Building2 className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalColleges.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Total Colleges</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-200 hover:border-indigo-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-indigo-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalCourses.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Total Courses</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-orange-50 to-amber-50 border-2 border-orange-200 hover:border-orange-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <Briefcase className="h-6 w-6 sm:h-8 sm:w-8 text-orange-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalCareers.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Career Paths</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 hover:border-yellow-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.totalScholarships.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Scholarships</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+                <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+                  <Card className="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 hover:border-purple-400 hover:shadow-xl transition-all">
+                    <CardContent className="p-4 sm:p-6 text-center">
+                      <GraduationCap className="h-6 w-6 sm:h-8 sm:w-8 text-purple-600 mx-auto mb-2" />
+                      <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.quizCompletions.toLocaleString()}</h3>
+                      <p className="text-xs sm:text-sm text-gray-600">Quiz Completions</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               </div>
             </TabsContent>
 
@@ -4130,6 +4453,10 @@ export default function AdminPanel() {
 
             <TabsContent value="resources">
               <ResourceManagement />
+            </TabsContent>
+
+            <TabsContent value="categories">
+              <CategoryManagement />
             </TabsContent>
 
             <TabsContent value="users">

@@ -12,12 +12,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
+import {
   ArrowLeft,
-  MapPin, 
-  Phone, 
-  Mail, 
-  Globe, 
+  MapPin,
+  Phone,
+  Mail,
+  Globe,
   Users,
   IndianRupee,
   Star,
@@ -47,7 +47,7 @@ export default function CollegeDetailsPage() {
   const router = useRouter();
   const { user } = useAuth();
   const collegeId = params.id as string;
-  
+
   const [college, setCollege] = useState<College | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +56,9 @@ export default function CollegeDetailsPage() {
   const [activeTab, setActiveTab] = useState('overview');
 
   useEffect(() => {
+    // Scroll to top when page loads
+    window.scrollTo(0, 0);
+
     fetchCollegeDetails();
     if (user) {
       checkBookmarkStatus();
@@ -64,7 +67,7 @@ export default function CollegeDetailsPage() {
 
   const fetchCollegeDetails = async () => {
     if (!collegeId) return;
-    
+
     setLoading(true);
     try {
       const collegeDoc = await getDoc(doc(db, 'colleges', collegeId));
@@ -182,7 +185,7 @@ export default function CollegeDetailsPage() {
     <ProtectedRoute>
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Back Button */}
           <motion.div
@@ -241,29 +244,52 @@ export default function CollegeDetailsPage() {
                       )}
                     </div>
                   </div>
-                  
+
                   {/* Contact Actions */}
                   <div className="flex space-x-2 mt-4 md:mt-0">
+                    {/* Save Button */}
                     <Button
-                      variant={isBookmarked ? "default" : "outline"}
+                      variant="secondary"
                       size="sm"
                       onClick={toggleBookmark}
                       disabled={bookmarking}
+                      className="hover:bg-secondary hover:text-secondary-foreground focus-visible:ring-0 transition-none"
                     >
-                      <Heart className={`h-4 w-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
-                      {isBookmarked ? 'Saved' : 'Save'}
+                      <Heart
+                        className={`h-4 w-4 mr-2 ${isBookmarked ? "fill-current" : ""
+                          }`}
+                      />
+                      {isBookmarked ? "Saved" : "Save"}
                     </Button>
+
+                    {/* Call Button */}
                     {college.contact?.phone && (
-                      <Button variant="secondary" size="sm" asChild>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        asChild
+                        className="hover:bg-secondary hover:text-secondary-foreground focus-visible:ring-0 transition-none"
+                      >
                         <a href={`tel:${college.contact.phone}`}>
                           <Phone className="h-4 w-4 mr-2" />
                           Call
                         </a>
                       </Button>
                     )}
+
+                    {/* Website Button */}
                     {college.website && (
-                      <Button variant="secondary" size="sm" asChild>
-                        <a href={college.website} target="_blank" rel="noopener noreferrer">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        asChild
+                        className="hover:bg-secondary hover:text-secondary-foreground focus-visible:ring-0 transition-none"
+                      >
+                        <a
+                          href={college.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           <Globe className="h-4 w-4 mr-2" />
                           Website
                           <ExternalLink className="h-3 w-3 ml-1" />
@@ -271,6 +297,8 @@ export default function CollegeDetailsPage() {
                       </Button>
                     )}
                   </div>
+
+
                 </div>
               </div>
             </Card>
@@ -328,7 +356,7 @@ export default function CollegeDetailsPage() {
                           <div className="text-sm text-gray-600">Facilities</div>
                         </div>
                       </div>
-                      
+
                       <div className="pt-4 border-t">
                         <h4 className="font-medium text-gray-900 mb-2">Medium of Instruction</h4>
                         <div className="flex flex-wrap gap-2">
@@ -355,7 +383,7 @@ export default function CollegeDetailsPage() {
                         {college.coursesOffered?.map((course) => {
                           const cutoff = college.cutoffs[course.id];
                           if (!cutoff) return null;
-                          
+
                           return (
                             <div key={course.id} className="text-center p-4 border rounded-lg">
                               <div className="text-lg font-semibold text-gray-900 mb-2">
@@ -384,7 +412,7 @@ export default function CollegeDetailsPage() {
                         {college.coursesOffered?.map((course) => {
                           const fee = college.fees[course.id];
                           if (!fee) return null;
-                          
+
                           return (
                             <div key={course.id} className="flex justify-between items-center p-4 border rounded-lg">
                               <div>
@@ -504,7 +532,7 @@ export default function CollegeDetailsPage() {
                             </div>
                           </div>
                         ))}
-                        
+
                         <Alert>
                           <AlertTriangle className="h-4 w-4" />
                           <AlertDescription>
@@ -571,9 +599,9 @@ export default function CollegeDetailsPage() {
                           <Globe className="h-5 w-5 text-gray-500 mt-0.5" />
                           <div>
                             <h4 className="font-medium text-gray-900">Website</h4>
-                            <a 
-                              href={college.website} 
-                              target="_blank" 
+                            <a
+                              href={college.website}
+                              target="_blank"
                               rel="noopener noreferrer"
                               className="text-blue-600 hover:underline flex items-center"
                             >
@@ -599,7 +627,7 @@ export default function CollegeDetailsPage() {
                           </a>
                         </Button>
                       )}
-                      
+
                       {college.contact?.email && (
                         <Button variant="outline" className="w-full" asChild>
                           <a href={`mailto:${college.contact.email}`}>
@@ -608,7 +636,7 @@ export default function CollegeDetailsPage() {
                           </a>
                         </Button>
                       )}
-                      
+
                       {college.website && (
                         <Button variant="outline" className="w-full" asChild>
                           <a href={college.website} target="_blank" rel="noopener noreferrer">

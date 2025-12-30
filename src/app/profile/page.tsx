@@ -13,11 +13,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
   Calendar,
   GraduationCap,
   Target,
@@ -42,7 +42,7 @@ export default function ProfilePage() {
   const { user, updateUserProfile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  
+
   const [formData, setFormData] = useState({
     displayName: user?.displayName || '',
     email: user?.email || '',
@@ -122,10 +122,10 @@ export default function ProfilePage() {
 
   const handleSaveProfile = async () => {
     if (!user) return;
-    
+
     setLoading(true);
     setMessage(null);
-    
+
     try {
       // Prepare data with proper type casting
       const profileData: Partial<UserType> = {
@@ -156,7 +156,7 @@ export default function ProfilePage() {
     <ProtectedRoute>
       <div className="min-h-screen bg-gray-50">
         <Navbar />
-        
+
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <motion.div
@@ -261,8 +261,8 @@ export default function ProfilePage() {
                       </div>
                       <div>
                         <Label htmlFor="location">Location (State)</Label>
-                        <Select 
-                          value={formData.location} 
+                        <Select
+                          value={formData.location}
                           onValueChange={(value) => handleInputChange('location', value)}
                         >
                           <SelectTrigger>
@@ -277,8 +277,8 @@ export default function ProfilePage() {
                       </div>
                       <div>
                         <Label htmlFor="category">Category</Label>
-                        <Select 
-                          value={formData.category} 
+                        <Select
+                          value={formData.category}
                           onValueChange={(value) => handleInputChange('category', value)}
                         >
                           <SelectTrigger>
@@ -292,7 +292,7 @@ export default function ProfilePage() {
                         </Select>
                       </div>
                     </div>
-                    
+
                     <div>
                       <Label htmlFor="bio">Bio</Label>
                       <Textarea
@@ -320,8 +320,8 @@ export default function ProfilePage() {
                     <CardContent>
                       <div>
                         <Label htmlFor="class">Current Class/Level</Label>
-                        <Select 
-                          value={formData.class} 
+                        <Select
+                          value={formData.class}
                           onValueChange={(value) => handleInputChange('class', value)}
                         >
                           <SelectTrigger>
@@ -359,12 +359,12 @@ export default function ProfilePage() {
                           <Plus className="h-4 w-4" />
                         </Button>
                       </div>
-                      
+
                       <div className="flex flex-wrap gap-2">
                         {formData.interests.map((interest: string, index: number) => (
-                          <Badge 
-                            key={index} 
-                            variant="secondary" 
+                          <Badge
+                            key={index}
+                            variant="secondary"
                             className="cursor-pointer hover:bg-red-100"
                             onClick={() => handleRemoveInterest(interest)}
                           >
@@ -398,12 +398,12 @@ export default function ProfilePage() {
                           <Plus className="h-4 w-4" />
                         </Button>
                       </div>
-                      
+
                       <div className="flex flex-wrap gap-2">
                         {formData.careerGoals.map((goal: string, index: number) => (
-                          <Badge 
-                            key={index} 
-                            variant="outline" 
+                          <Badge
+                            key={index}
+                            variant="outline"
                             className="cursor-pointer hover:bg-red-100"
                             onClick={() => handleRemoveGoal(goal)}
                           >
@@ -445,7 +445,7 @@ export default function ProfilePage() {
                             {notifications.email ? 'Enabled' : 'Disabled'}
                           </Button>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
                           <div>
                             <Label className="text-sm font-medium">Push Notifications</Label>
@@ -459,7 +459,7 @@ export default function ProfilePage() {
                             {notifications.push ? 'Enabled' : 'Disabled'}
                           </Button>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
                           <div>
                             <Label className="text-sm font-medium">SMS Notifications</Label>
@@ -473,7 +473,7 @@ export default function ProfilePage() {
                             {notifications.sms ? 'Enabled' : 'Disabled'}
                           </Button>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
                           <div>
                             <Label className="text-sm font-medium">Newsletter</Label>
@@ -512,7 +512,7 @@ export default function ProfilePage() {
                             Public
                           </Button>
                         </div>
-                        
+
                         <div className="flex items-center justify-between">
                           <div>
                             <Label className="text-sm font-medium">Data Analytics</Label>
@@ -531,8 +531,8 @@ export default function ProfilePage() {
 
             {/* Save Button */}
             <div className="flex justify-end pt-6 border-t">
-              <Button 
-                onClick={handleSaveProfile} 
+              <Button
+                onClick={handleSaveProfile}
                 disabled={loading}
                 size="lg"
               >

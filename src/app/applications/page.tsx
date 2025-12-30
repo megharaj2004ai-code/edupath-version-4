@@ -7,10 +7,11 @@ import Navbar from '@/components/Navbar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Building2, Trophy, Calendar, ExternalLink, Clock, CheckCircle2, Trash2 } from 'lucide-react';
+import { BookOpen, Building2, Trophy, Calendar, ExternalLink, Clock, CheckCircle2, Trash2, Sparkles, ChevronRight } from 'lucide-react';
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs, orderBy, deleteDoc, doc } from 'firebase/firestore';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 
 interface Application {
   id: string;
@@ -43,7 +44,7 @@ export default function ApplicationsPage() {
         collection(db, 'applications'),
         where('userId', '==', user.uid)
       );
-      
+
       const snapshot = await getDocs(applicationsQuery);
       const userApplications = snapshot.docs.map(doc => ({
         id: doc.id,
@@ -69,13 +70,13 @@ export default function ApplicationsPage() {
 
     try {
       setDeletingIds(prev => new Set(prev).add(applicationId));
-      
+
       // Delete from Firestore
       await deleteDoc(doc(db, 'applications', applicationId));
-      
+
       // Update local state
       setApplications(prev => prev.filter(app => app.id !== applicationId));
-      
+
       alert('Application removed successfully!');
     } catch (error) {
       console.error('Error removing application:', error);
@@ -130,14 +131,66 @@ export default function ApplicationsPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
         <Navbar />
-        
-        <div className="container mx-auto px-4 py-8">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">My Applications</h1>
-            <p className="text-gray-600">Track all your course, college, and scholarship applications</p>
+
+        {/* Hero Section with Gradient */}
+        <div className="bg-gradient-to-br from-emerald-600 via-green-600 to-teal-500 text-white py-12 sm:py-16 mb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center"
+            >
+              <CheckCircle2 className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 opacity-90" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
+                My Applications
+              </h1>
+              <p className="text-lg sm:text-xl text-emerald-100 max-w-2xl mx-auto">
+                Track all your course, college, and scholarship applications
+              </p>
+            </motion.div>
           </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+
+          {/* Stats Cards */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-8 -mt-16 relative z-10"
+          >
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 hover:border-blue-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <BookOpen className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{applications.filter(a => a.itemType === 'course').length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Courses</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Building2 className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{applications.filter(a => a.itemType === 'college').length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Colleges</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 hover:border-yellow-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Trophy className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{applications.filter(a => a.itemType === 'scholarship').length}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Scholarships</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
 
           {applications.length === 0 ? (
             <Card className="text-center p-8">
@@ -161,82 +214,91 @@ export default function ApplicationsPage() {
               </CardContent>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {applications.map((application) => (
-                <Card key={application.id} className="hover:shadow-lg transition-shadow">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-center space-x-2">
-                        {getTypeIcon(application.itemType)}
-                        <CardTitle className="text-lg">{application.itemData?.name || 'Unknown'}</CardTitle>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {applications.map((application, index) => (
+                <motion.div
+                  key={application.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05, duration: 0.3 }}
+                  whileHover={{ y: -8, scale: 1.02 }}
+                >
+                  <Card className="h-full bg-white border-2 border-gray-200 hover:border-emerald-400 hover:shadow-2xl transition-all duration-300 overflow-hidden flex flex-col">
+                    <div className="h-2 bg-gradient-to-r from-emerald-500 to-green-500"></div>
+
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between mb-2">
+                        <div className="flex items-center space-x-3 flex-1">
+                          <div className="p-2 rounded-lg bg-gray-100">
+                            {getTypeIcon(application.itemType)}
+                          </div>
+                          <div className="flex-1">
+                            <CardTitle className="text-lg font-semibold line-clamp-1 text-gray-900">
+                              {application.itemData?.name || 'Unknown'}
+                            </CardTitle>
+                            <p className="text-xs text-gray-500 capitalize mt-1">
+                              {application.itemType}
+                            </p>
+                          </div>
+                        </div>
+                        {getStatusBadge(application.status)}
                       </div>
-                      {getStatusBadge(application.status)}
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
+                    </CardHeader>
+
+                    <CardContent className="flex-1 flex flex-col space-y-4">
                       <p className="text-sm text-gray-600 line-clamp-2">
                         {application.itemData?.description || 'No description available'}
                       </p>
-                      
-                      <div className="flex items-center text-sm text-gray-500">
-                        <Calendar className="h-4 w-4 mr-1" />
-                        Applied on {application.appliedAt.toLocaleDateString()}
+
+                      <div className="space-y-1 flex-1">
+                        <h4 className="text-xs font-semibold text-gray-700 mb-2">Application details:</h4>
+                        <div className="flex items-start text-xs text-gray-600">
+                          <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-emerald-500 flex-shrink-0" />
+                          <span className="line-clamp-1">Applied: {application.appliedAt.toLocaleDateString()}</span>
+                        </div>
+                        <div className="flex items-start text-xs text-gray-600">
+                          <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-emerald-500 flex-shrink-0" />
+                          <span className="line-clamp-1">Status: {application.status.charAt(0).toUpperCase() + application.status.slice(1)}</span>
+                        </div>
+                        {application.itemData?.fees && (
+                          <div className="flex items-start text-xs text-gray-600">
+                            <ChevronRight className="h-3 w-3 mr-1 mt-0.5 text-emerald-500 flex-shrink-0" />
+                            <span className="line-clamp-1">Fees: ₹{application.itemData.fees.toLocaleString()}</span>
+                          </div>
+                        )}
                       </div>
 
-                      {application.itemType === 'course' && application.itemData?.fees && (
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-gray-600">Fees:</span>
-                          <span className="font-medium">₹{application.itemData.fees.toLocaleString()}</span>
-                        </div>
-                      )}
+                      <div className="flex items-center justify-between pt-2 border-t border-gray-200 mt-auto">
+                        <span className="text-xs text-gray-500 capitalize">
+                          {application.itemType}
+                        </span>
+                        {application.status === 'accepted' && (
+                          <span className="text-sm font-bold text-green-600">
+                            Accepted
+                          </span>
+                        )}
+                      </div>
 
-                      {application.itemType === 'college' && application.itemData?.location && (
-                        <div className="flex items-center text-sm text-gray-600">
-                          <span>Location: {application.itemData.location.city}, {application.itemData.location.state}</span>
-                        </div>
-                      )}
-
-                      <div className="space-y-3 pt-2">
-                        <div className="flex justify-between items-center">
-                          <Link href={`/${application.itemType}s/${application.itemId}`}>
-                            <Button variant="outline" size="sm">
-                              <ExternalLink className="h-4 w-4 mr-1" />
-                              View Details
-                            </Button>
-                          </Link>
-                          
-                          {application.status === 'applied' && (
-                            <div className="flex items-center text-sm text-blue-600">
-                              <Clock className="h-4 w-4 mr-1" />
-                              In Review
-                            </div>
-                          )}
-                          
-                          {application.status === 'accepted' && (
-                            <div className="flex items-center text-sm text-green-600">
-                              <CheckCircle2 className="h-4 w-4 mr-1" />
-                              Accepted
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="flex justify-end">
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => removeApplication(application.id)}
-                            disabled={deletingIds.has(application.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                          >
-                            <Trash2 className="h-4 w-4 mr-1" />
-                            {deletingIds.has(application.id) ? 'Removing...' : 'Remove'}
+                      <div className="flex gap-2">
+                        <Link href={`/${application.itemType}s/${application.itemId}`} className="flex-1">
+                          <Button className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white border-0">
+                            View Details
+                            <ExternalLink className="h-4 w-4 ml-2" />
                           </Button>
-                        </div>
+                        </Link>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removeApplication(application.id)}
+                          disabled={deletingIds.has(application.id)}
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 px-3"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </motion.div>
               ))}
             </div>
           )}

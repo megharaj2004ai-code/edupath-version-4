@@ -17,14 +17,14 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Calendar, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Target, 
-  CheckCircle, 
-  Clock, 
+import {
+  Calendar,
+  Plus,
+  Edit,
+  Trash2,
+  Target,
+  CheckCircle,
+  Clock,
   AlertCircle,
   BookOpen,
   GraduationCap,
@@ -74,10 +74,10 @@ export default function TimelinePage() {
         collection(db, 'timeline'),
         where('userId', '==', user.uid)
       );
-      
+
       const snapshot = await getDocs(eventsQuery);
       const eventsData: TimelineEvent[] = [];
-      
+
       snapshot.forEach((doc) => {
         const data = doc.data();
         eventsData.push({
@@ -94,10 +94,10 @@ export default function TimelinePage() {
           createdAt: data.createdAt?.toDate() || new Date()
         });
       });
-      
+
       // Sort in memory instead of using Firestore orderBy to avoid index requirement
       eventsData.sort((a, b) => a.date.getTime() - b.date.getTime());
-      
+
       setEvents(eventsData);
     } catch (error) {
       console.error('Error fetching events:', error);
@@ -194,7 +194,7 @@ export default function TimelinePage() {
         case 'this-month':
           const now = new Date();
           const nextMonth = addMonths(now, 1);
-          filtered = filtered.filter(event => 
+          filtered = filtered.filter(event =>
             isAfter(event.date, now) && isBefore(event.date, nextMonth)
           );
           break;
@@ -269,227 +269,254 @@ export default function TimelinePage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-violet-50">
         <Navbar />
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="text-center mb-8"
-          >
-            <div className="bg-gradient-to-r from-purple-500 to-indigo-500 p-4 rounded-full w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-              <Calendar className="h-10 w-10 text-white" />
-            </div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Timeline Tracker</h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Plan, track, and achieve your academic and career milestones
-            </p>
-          </motion.div>
 
-          {/* Stats */}
+        {/* Hero Section with Gradient */}
+        <div className="bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-500 text-white py-12 sm:py-16 mb-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center"
+            >
+              <Calendar className="h-12 w-12 sm:h-16 sm:w-16 mx-auto mb-4 opacity-90" />
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 sm:mb-4">
+                Timeline Tracker
+              </h1>
+              <p className="text-lg sm:text-xl text-purple-100 max-w-2xl mx-auto">
+                Plan, track, and achieve your academic and career milestones
+              </p>
+            </motion.div>
+          </div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
+
+          {/* Stats Cards */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1, duration: 0.5 }}
-            className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8"
+            className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 mb-8 -mt-16 relative z-10"
           >
-            <Card>
-              <CardContent className="p-6 text-center">
-                <Calendar className="h-8 w-8 text-blue-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{stats.total}</h3>
-                <p className="text-gray-600">Total Events</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <CheckCircle className="h-8 w-8 text-green-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{stats.completed}</h3>
-                <p className="text-gray-600">Completed</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <Clock className="h-8 w-8 text-yellow-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{stats.upcoming}</h3>
-                <p className="text-gray-600">Upcoming</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6 text-center">
-                <AlertCircle className="h-8 w-8 text-red-600 mx-auto mb-2" />
-                <h3 className="text-2xl font-bold text-gray-900">{stats.overdue}</h3>
-                <p className="text-gray-600">Overdue</p>
-              </CardContent>
-            </Card>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-blue-50 to-cyan-50 border-2 border-blue-200 hover:border-blue-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Calendar className="h-6 w-6 sm:h-8 sm:w-8 text-blue-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.total}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Total Events</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.completed}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Completed</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-200 hover:border-yellow-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-yellow-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.upcoming}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Upcoming</p>
+                </CardContent>
+              </Card>
+            </motion.div>
+            <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.2 }}>
+              <Card className="bg-gradient-to-br from-red-50 to-pink-50 border-2 border-red-200 hover:border-red-400 hover:shadow-xl transition-all">
+                <CardContent className="p-4 sm:p-6 text-center">
+                  <AlertCircle className="h-6 w-6 sm:h-8 sm:w-8 text-red-600 mx-auto mb-2" />
+                  <h3 className="text-xl sm:text-2xl font-bold text-gray-900">{stats.overdue}</h3>
+                  <p className="text-xs sm:text-sm text-gray-600">Overdue</p>
+                </CardContent>
+              </Card>
+            </motion.div>
           </motion.div>
 
-          {/* Controls */}
+          {/* Filter Bar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
-            className="mb-8"
+            className="mb-6"
           >
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                  <div className="flex flex-col md:flex-row gap-4">
-                    <div>
-                      <Label>Filter Events</Label>
-                      <Select value={filter} onValueChange={setFilter}>
-                        <SelectTrigger className="w-40">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">All Events</SelectItem>
-                          <SelectItem value="upcoming">Upcoming</SelectItem>
-                          <SelectItem value="overdue">Overdue</SelectItem>
-                          <SelectItem value="completed">Completed</SelectItem>
-                          <SelectItem value="this-month">This Month</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Sort By</Label>
-                      <Select value={sortBy} onValueChange={setSortBy}>
-                        <SelectTrigger className="w-32">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="date">Date</SelectItem>
-                          <SelectItem value="priority">Priority</SelectItem>
-                          <SelectItem value="type">Type</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                  
-                  <Dialog open={isAddingEvent} onOpenChange={setIsAddingEvent}>
-                    <DialogTrigger asChild>
-                      <Button onClick={() => resetForm()}>
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add Event
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                      <form onSubmit={handleSubmit}>
-                        <DialogHeader>
-                          <DialogTitle>
-                            {editingEvent ? 'Edit Event' : 'Add New Event'}
-                          </DialogTitle>
-                          <DialogDescription>
-                            {editingEvent ? 'Update your timeline event' : 'Create a new milestone or deadline to track'}
-                          </DialogDescription>
-                        </DialogHeader>
-                        
-                        <div className="space-y-4 py-4">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center">
+                <TrendingUp className="h-6 w-6 md:h-8 md:w-8 mr-2 md:mr-3 text-purple-600" />
+                Timeline Events
+              </h2>
+              <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                {/* Filter Events */}
+                <div className="flex items-center space-x-2 bg-white rounded-lg px-3 md:px-4 py-2 border-2 border-gray-200 shadow-sm">
+                  <Target className="h-4 w-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-xs md:text-sm text-gray-700 font-medium whitespace-nowrap">Filter:</span>
+                  <select
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    className="bg-transparent text-gray-900 border-none focus:outline-none cursor-pointer font-semibold text-sm"
+                  >
+                    <option value="all">All</option>
+                    <option value="upcoming">Upcoming</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="completed">Completed</option>
+                    <option value="this-month">This Month</option>
+                  </select>
+                </div>
+                {/* Sort By */}
+                <div className="flex items-center space-x-2 bg-white rounded-lg px-3 md:px-4 py-2 border-2 border-gray-200 shadow-sm">
+                  <TrendingUp className="h-4 w-4 text-gray-600 flex-shrink-0" />
+                  <span className="text-xs md:text-sm text-gray-700 font-medium whitespace-nowrap">Sort:</span>
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value)}
+                    className="bg-transparent text-gray-900 border-none focus:outline-none cursor-pointer font-semibold text-sm"
+                  >
+                    <option value="date">Date</option>
+                    <option value="priority">Priority</option>
+                    <option value="type">Type</option>
+                  </select>
+                </div>
+                {/* Add Event Button */}
+                <Dialog open={isAddingEvent} onOpenChange={setIsAddingEvent}>
+                  <DialogTrigger asChild>
+                    <Button onClick={() => resetForm()}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Add Event
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-md">
+                    <form onSubmit={handleSubmit}>
+                      <DialogHeader>
+                        <DialogTitle>
+                          {editingEvent ? 'Edit Event' : 'Add New Event'}
+                        </DialogTitle>
+                        <DialogDescription>
+                          {editingEvent ? 'Update your timeline event' : 'Create a new milestone or deadline to track'}
+                        </DialogDescription>
+                      </DialogHeader>
+
+                      <div className="space-y-4 py-4">
+                        <div>
+                          <Label htmlFor="title">Title *</Label>
+                          <Input
+                            id="title"
+                            value={formData.title}
+                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                            placeholder="Event title"
+                            required
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="description">Description</Label>
+                          <Textarea
+                            id="description"
+                            value={formData.description}
+                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                            placeholder="Event description"
+                            rows={3}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <Label htmlFor="title">Title *</Label>
+                            <Label htmlFor="date">Date *</Label>
                             <Input
-                              id="title"
-                              value={formData.title}
-                              onChange={(e) => setFormData({...formData, title: e.target.value})}
-                              placeholder="Event title"
+                              id="date"
+                              type="date"
+                              value={formData.date}
+                              onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                               required
                             />
                           </div>
-                          
                           <div>
-                            <Label htmlFor="description">Description</Label>
-                            <Textarea
-                              id="description"
-                              value={formData.description}
-                              onChange={(e) => setFormData({...formData, description: e.target.value})}
-                              placeholder="Event description"
-                              rows={3}
-                            />
-                          </div>
-                          
-                          <div className="grid grid-cols-2 gap-4">
-                            <div>
-                              <Label htmlFor="date">Date *</Label>
-                              <Input
-                                id="date"
-                                type="date"
-                                value={formData.date}
-                                onChange={(e) => setFormData({...formData, date: e.target.value})}
-                                required
-                              />
-                            </div>
-                            <div>
-                              <Label htmlFor="type">Type *</Label>
-                              <Select 
-                                value={formData.type} 
-                                onValueChange={(value) => setFormData({...formData, type: value})}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Select type" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {eventTypes.map(type => (
-                                    <SelectItem key={type} value={type}>{type}</SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-                          
-                          <div>
-                            <Label htmlFor="priority">Priority</Label>
-                            <Select 
-                              value={formData.priority} 
-                              onValueChange={(value) => setFormData({...formData, priority: value})}
+                            <Label htmlFor="type">Type *</Label>
+                            <Select
+                              value={formData.type}
+                              onValueChange={(value) => setFormData({ ...formData, type: value })}
                             >
                               <SelectTrigger>
-                                <SelectValue />
+                                <SelectValue placeholder="Select type" />
                               </SelectTrigger>
                               <SelectContent>
-                                {priorities.map(priority => (
-                                  <SelectItem key={priority} value={priority}>{priority}</SelectItem>
+                                {eventTypes.map(type => (
+                                  <SelectItem key={type} value={type}>{type}</SelectItem>
                                 ))}
                               </SelectContent>
                             </Select>
                           </div>
                         </div>
-                        
-                        <DialogFooter>
-                          <Button type="button" variant="outline" onClick={resetForm}>
-                            Cancel
-                          </Button>
-                          <Button type="submit">
-                            {editingEvent ? 'Update Event' : 'Add Event'}
-                          </Button>
-                        </DialogFooter>
-                      </form>
-                    </DialogContent>
-                  </Dialog>
-                </div>
-              </CardContent>
-            </Card>
+
+                        <div>
+                          <Label htmlFor="priority">Priority</Label>
+                          <Select
+                            value={formData.priority}
+                            onValueChange={(value) => setFormData({ ...formData, priority: value })}
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {priorities.map(priority => (
+                                <SelectItem key={priority} value={priority}>{priority}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
+                      <DialogFooter>
+                        <Button type="button" variant="outline" onClick={resetForm}>
+                          Cancel
+                        </Button>
+                        <Button type="submit">
+                          {editingEvent ? 'Update Event' : 'Add Event'}
+                        </Button>
+                      </DialogFooter>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
           </motion.div>
 
-          {/* Content */}
+          {/* Content with Modern Tabs */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.5 }}
           >
             <Tabs defaultValue="timeline" className="space-y-6">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="timeline">Timeline View</TabsTrigger>
-                <TabsTrigger value="list">List View</TabsTrigger>
+              <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-purple-100 to-indigo-100 p-1 rounded-lg h-12">
+                <TabsTrigger
+                  value="timeline"
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-purple-700 font-semibold transition-all"
+                >
+                  <Calendar className="h-4 w-4 mr-2" />
+                  Timeline View
+                </TabsTrigger>
+                <TabsTrigger
+                  value="list"
+                  className="data-[state=active]:bg-white data-[state=active]:shadow-md data-[state=active]:text-purple-700 font-semibold transition-all"
+                >
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  List View
+                </TabsTrigger>
               </TabsList>
-              
+
               <TabsContent value="timeline">
                 {filteredEvents.length === 0 ? (
                   <Card className="p-12 text-center">
                     <Calendar className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">No events found</h3>
                     <p className="text-gray-600 mb-4">
-                      {filter === 'all' 
+                      {filter === 'all'
                         ? "Start building your timeline by adding your first event."
                         : "Try adjusting your filter to see more events."
                       }
@@ -500,7 +527,7 @@ export default function TimelinePage() {
                     </Button>
                   </Card>
                 ) : (
-                  <Timeline 
+                  <Timeline
                     events={filteredEvents}
                     onToggleComplete={toggleComplete}
                     onEdit={startEdit}
@@ -508,14 +535,14 @@ export default function TimelinePage() {
                   />
                 )}
               </TabsContent>
-              
+
               <TabsContent value="list">
                 {filteredEvents.length === 0 ? (
                   <Card className="p-12 text-center">
                     <Calendar className="h-16 w-16 text-gray-400 mx-auto mb-4" />
                     <h3 className="text-xl font-semibold text-gray-900 mb-2">No events found</h3>
                     <p className="text-gray-600 mb-4">
-                      {filter === 'all' 
+                      {filter === 'all'
                         ? "Start building your timeline by adding your first event."
                         : "Try adjusting your filter to see more events."
                       }
@@ -534,11 +561,10 @@ export default function TimelinePage() {
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: index * 0.1, duration: 0.5 }}
                       >
-                        <Card className={`transition-all duration-200 hover:shadow-md ${
-                          event.isCompleted ? 'bg-green-50 border-green-200' : 
-                          isBefore(event.date, new Date()) ? 'bg-red-50 border-red-200' : 
-                          'bg-white'
-                        }`}>
+                        <Card className={`transition-all duration-200 hover:shadow-md ${event.isCompleted ? 'bg-green-50 border-green-200' :
+                          isBefore(event.date, new Date()) ? 'bg-red-50 border-red-200' :
+                            'bg-white'
+                          }`}>
                           <CardContent className="p-6">
                             <div className="flex items-center justify-between">
                               <div className="flex items-center space-x-4 flex-1">
@@ -551,13 +577,12 @@ export default function TimelinePage() {
                                 >
                                   <CheckCircle className="h-5 w-5" />
                                 </Button>
-                                
+
                                 <div className="flex-1">
                                   <div className="flex items-center space-x-2 mb-1">
                                     {getTypeIcon(event.type)}
-                                    <h3 className={`font-semibold ${
-                                      event.isCompleted ? 'line-through text-gray-500' : 'text-gray-900'
-                                    }`}>
+                                    <h3 className={`font-semibold ${event.isCompleted ? 'line-through text-gray-500' : 'text-gray-900'
+                                      }`}>
                                       {event.title}
                                     </h3>
                                     <Badge className={getPriorityColor(event.priority)}>
@@ -567,11 +592,11 @@ export default function TimelinePage() {
                                       {event.type}
                                     </Badge>
                                   </div>
-                                  
+
                                   {event.description && (
                                     <p className="text-gray-600 text-sm mb-2">{event.description}</p>
                                   )}
-                                  
+
                                   <div className="flex items-center text-sm text-gray-500">
                                     <Calendar className="h-4 w-4 mr-1" />
                                     {format(event.date, 'MMM dd, yyyy')}
@@ -583,7 +608,7 @@ export default function TimelinePage() {
                                   </div>
                                 </div>
                               </div>
-                              
+
                               <div className="flex items-center space-x-2">
                                 <Button
                                   variant="ghost"
@@ -613,6 +638,6 @@ export default function TimelinePage() {
           </motion.div>
         </div>
       </div>
-    </ProtectedRoute>
+    </ProtectedRoute >
   );
 }
