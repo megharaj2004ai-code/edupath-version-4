@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import ProtectedRoute from '@/components/ProtectedRoute';
@@ -78,7 +78,7 @@ const getRecommendations = (scores: Record<string, number>) => {
   };
 };
 
-export default function QuizResults() {
+function QuizResults() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
@@ -150,7 +150,7 @@ export default function QuizResults() {
 
 const { streamScores } = quizData;
 const recommendations = getRecommendations(streamScores);
-  const maxScore = Math.max(...Object.values(streamScores));
+  const maxScore = Math.max(...Object.values(streamScores).map(score => Number(score)));
 
   return (
     <ProtectedRoute>
@@ -316,5 +316,13 @@ const recommendations = getRecommendations(streamScores);
         </div>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function QuizResultsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <QuizResults />
+    </Suspense>
   );
 }
