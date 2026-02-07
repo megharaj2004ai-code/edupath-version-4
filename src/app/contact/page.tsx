@@ -331,146 +331,253 @@ export default function ContactPage() {
             transition={{ delay: 0.4, duration: 0.6 }}
             className="lg:col-span-2"
           >
-            <Card className="border-2 border-gray-200 shadow-xl hover:shadow-2xl transition-shadow bg-white/90 backdrop-blur-sm">
-              <div className="h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
-              <CardHeader>
-                <CardTitle className="flex items-center text-3xl font-bold">
-                  <div className="p-2 rounded-lg bg-gradient-to-br from-blue-100 to-purple-100 mr-3">
-                    <Send className="h-7 w-7 text-blue-600" />
-                  </div>
-                  Send us a Message
-                </CardTitle>
-                <CardDescription className="text-base">
-                  Fill out the form below and we'll get back to you within 24 hours ⚡
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {submitted ? (
-                  <div className="space-y-3">
-                    <Alert className="border-green-200 bg-green-50">
-                      <CheckCircle className="h-4 w-4" />
-                      <AlertDescription>
-                        Thank you for your message! We've received your inquiry and will respond within 24 hours.
-                      </AlertDescription>
-                    </Alert>
-                    {emailWarning && (
-                      <Alert className="border-yellow-200 bg-yellow-50">
-                        <AlertTriangle className="h-4 w-4 text-yellow-600" />
-                        <AlertDescription className="text-yellow-800">
-                          {emailWarning}
+            <Card className="relative border-0 shadow-2xl hover:shadow-3xl transition-all duration-500 bg-white/95 backdrop-blur-md overflow-hidden">
+              {/* Animated gradient border */}
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 opacity-75"></div>
+              <div className="absolute inset-[2px] bg-white rounded-lg"></div>
+              
+              {/* Content */}
+              <div className="relative">
+                <CardHeader className="pb-8">
+                  <motion.div
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ delay: 0.5, duration: 0.5 }}
+                  >
+                    <CardTitle className="flex items-center text-4xl font-bold mb-3">
+                      <motion.div 
+                        className="p-3 rounded-xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 mr-4 shadow-lg"
+                        whileHover={{ rotate: 360, scale: 1.1 }}
+                        transition={{ duration: 0.6 }}
+                      >
+                        <Send className="h-8 w-8 text-white" />
+                      </motion.div>
+                      <span className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
+                        Send us a Message
+                      </span>
+                    </CardTitle>
+                    <CardDescription className="text-lg text-gray-600 ml-16">
+                      We'd love to hear from you! Fill out the form and we'll respond within 24 hours ⚡
+                    </CardDescription>
+                  </motion.div>
+                </CardHeader>
+                
+                <CardContent className="px-8 pb-8">
+                  {submitted ? (
+                    <motion.div 
+                      initial={{ scale: 0.8, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      className="space-y-4"
+                    >
+                      <Alert className="border-2 border-green-300 bg-gradient-to-r from-green-50 to-emerald-50 shadow-lg">
+                        <CheckCircle className="h-5 w-5 text-green-600" />
+                        <AlertDescription className="text-green-800 font-medium">
+                          🎉 Thank you for your message! We've received your inquiry and will respond within 24 hours.
                         </AlertDescription>
                       </Alert>
-                    )}
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="name">Full Name *</Label>
-                        {isClient ? (
-                          <Input
-                            id="name"
-                            value={formData.name}
-                            onChange={(e) => handleInputChange('name', e.target.value)}
-                            placeholder="Enter your full name"
-                            required
-                          />
-                        ) : (
-                          <div className="h-10 bg-gray-100 rounded-md animate-pulse"></div>
-                        )}
-                      </div>
-                      <div>
-                        <Label htmlFor="email">Email Address *</Label>
-                        {isClient ? (
-                          <Input
-                            id="email"
-                            type="email"
-                            value={formData.email}
-                            onChange={(e) => handleInputChange('email', e.target.value)}
-                            placeholder="Enter your email"
-                            required
-                          />
-                        ) : (
-                          <div className="h-10 bg-gray-100 rounded-md animate-pulse"></div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="phone">Phone Number</Label>
-                        {isClient ? (
-                          <Input
-                            id="phone"
-                            value={formData.phone}
-                            onChange={(e) => handleInputChange('phone', e.target.value)}
-                            placeholder="Enter your phone number"
-                          />
-                        ) : (
-                          <div className="h-10 bg-gray-100 rounded-md animate-pulse"></div>
-                        )}
-                      </div>
-                      <div>
-                        <Label htmlFor="subject">Subject *</Label>
-                        {isClient ? (
-                          <Select
-                            value={formData.subject}
-                            onValueChange={(value) => handleInputChange('subject', value)}
+                      {emailWarning && (
+                        <Alert className="border-2 border-yellow-300 bg-gradient-to-r from-yellow-50 to-orange-50 shadow-lg">
+                          <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                          <AlertDescription className="text-yellow-800 font-medium">
+                            {emailWarning}
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                      <Button
+                        onClick={() => setSubmitted(false)}
+                        className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 shadow-lg hover:shadow-xl transition-all"
+                        size="lg"
+                      >
+                        Send Another Message
+                      </Button>
+                    </motion.div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                      {/* Personal Information Section */}
+                      <div className="space-y-4">
+                        <div className="flex items-center space-x-2 mb-4">
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-purple-300 to-transparent"></div>
+                          <span className="text-sm font-semibold text-purple-600 px-3">Personal Information</span>
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-purple-300 to-transparent"></div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ type: "spring", stiffness: 300 }}
                           >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a subject" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {subjects.map(subject => (
-                                <SelectItem key={subject} value={subject}>{subject}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        ) : (
-                          <div className="h-10 bg-gray-100 rounded-md animate-pulse"></div>
-                        )}
+                            <Label htmlFor="name" className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                              <Users className="h-4 w-4 mr-2 text-blue-500" />
+                              Full Name *
+                            </Label>
+                            {isClient ? (
+                              <Input
+                                id="name"
+                                value={formData.name}
+                                onChange={(e) => handleInputChange('name', e.target.value)}
+                                placeholder="John Doe"
+                                className="border-2 border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all h-12 text-base"
+                                required
+                              />
+                            ) : (
+                              <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
+                            )}
+                          </motion.div>
+                          
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <Label htmlFor="email" className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                              <Mail className="h-4 w-4 mr-2 text-purple-500" />
+                              Email Address *
+                            </Label>
+                            {isClient ? (
+                              <Input
+                                id="email"
+                                type="email"
+                                value={formData.email}
+                                onChange={(e) => handleInputChange('email', e.target.value)}
+                                placeholder="john@example.com"
+                                className="border-2 border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all h-12 text-base"
+                                required
+                              />
+                            ) : (
+                              <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
+                            )}
+                          </motion.div>
+                        </div>
                       </div>
-                    </div>
 
+                      {/* Contact Details Section */}
+                      <div className="space-y-4">
+                        <div className="flex items-center space-x-2 mb-4">
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
+                          <span className="text-sm font-semibold text-blue-600 px-3">Contact Details</span>
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-blue-300 to-transparent"></div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <Label htmlFor="phone" className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                              <Phone className="h-4 w-4 mr-2 text-green-500" />
+                              Phone Number
+                            </Label>
+                            {isClient ? (
+                              <Input
+                                id="phone"
+                                value={formData.phone}
+                                onChange={(e) => handleInputChange('phone', e.target.value)}
+                                placeholder="+91 98765 43210"
+                                className="border-2 border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all h-12 text-base"
+                              />
+                            ) : (
+                              <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
+                            )}
+                          </motion.div>
+                          
+                          <motion.div
+                            whileHover={{ scale: 1.02 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <Label htmlFor="subject" className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                              <FileText className="h-4 w-4 mr-2 text-pink-500" />
+                              Subject *
+                            </Label>
+                            {isClient ? (
+                              <Select
+                                value={formData.subject}
+                                onValueChange={(value) => handleInputChange('subject', value)}
+                                required
+                              >
+                                <SelectTrigger className="border-2 border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all h-12 text-base">
+                                  <SelectValue placeholder="Choose a topic" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {subjects.map(subject => (
+                                    <SelectItem key={subject} value={subject} className="text-base">
+                                      {subject}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            ) : (
+                              <div className="h-12 bg-gray-100 rounded-md animate-pulse"></div>
+                            )}
+                          </motion.div>
+                        </div>
+                      </div>
 
+                      {/* Message Section */}
+                      <div className="space-y-4">
+                        <div className="flex items-center space-x-2 mb-4">
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-pink-300 to-transparent"></div>
+                          <span className="text-sm font-semibold text-pink-600 px-3">Your Message</span>
+                          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-pink-300 to-transparent"></div>
+                        </div>
+                        
+                        <motion.div
+                          whileHover={{ scale: 1.01 }}
+                          transition={{ type: "spring", stiffness: 300 }}
+                        >
+                          <Label htmlFor="message" className="text-sm font-semibold text-gray-700 mb-2 flex items-center">
+                            <MessageCircle className="h-4 w-4 mr-2 text-purple-500" />
+                            Message *
+                          </Label>
+                          {isClient ? (
+                            <Textarea
+                              id="message"
+                              value={formData.message}
+                              onChange={(e) => handleInputChange('message', e.target.value)}
+                              placeholder="Tell us how we can help you... We're here to support your educational journey!"
+                              rows={6}
+                              className="border-2 border-gray-200 focus:border-purple-400 focus:ring-2 focus:ring-purple-200 transition-all text-base resize-none"
+                              required
+                            />
+                          ) : (
+                            <div className="h-40 bg-gray-100 rounded-md animate-pulse"></div>
+                          )}
+                          <p className="text-xs text-gray-500 mt-2">
+                            {formData.message.length} / 1000 characters
+                          </p>
+                        </motion.div>
+                      </div>
 
-                    <div>
-                      <Label htmlFor="message">Message *</Label>
-                      {isClient ? (
-                        <Textarea
-                          id="message"
-                          value={formData.message}
-                          onChange={(e) => handleInputChange('message', e.target.value)}
-                          placeholder="Please describe your question or issue in detail..."
-                          rows={5}
-                          required
-                        />
-                      ) : (
-                        <div className="h-32 bg-gray-100 rounded-md animate-pulse"></div>
-                      )}
-                    </div>
-
-                    <Button
-                      type="submit"
-                      disabled={loading || !formData.name || !formData.email || !formData.message}
-                      className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 shadow-lg hover:shadow-xl hover:scale-105 transition-all"
-                      size="lg"
-                    >
-                      {loading ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Sending Message...
-                        </>
-                      ) : (
-                        <>
-                          <Send className="h-4 w-4 mr-2" />
-                          Send Message
-                        </>
-                      )}
-                    </Button>
-                  </form>
-                )}
-              </CardContent>
+                      {/* Submit Button */}
+                      <motion.div
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <Button
+                          type="submit"
+                          disabled={loading || !formData.name || !formData.email || !formData.subject || !formData.message}
+                          className="w-full bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500 hover:from-blue-600 hover:via-purple-600 hover:to-pink-600 shadow-xl hover:shadow-2xl transition-all duration-300 h-14 text-lg font-semibold"
+                          size="lg"
+                        >
+                          {loading ? (
+                            <>
+                              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                              Sending Your Message...
+                            </>
+                          ) : (
+                            <>
+                              <Send className="h-5 w-5 mr-3" />
+                              Send Message
+                            </>
+                          )}
+                        </Button>
+                      </motion.div>
+                      
+                      <p className="text-center text-sm text-gray-500 mt-4">
+                        🔒 Your information is secure and will never be shared with third parties
+                      </p>
+                    </form>
+                  )}
+                </CardContent>
+              </div>
             </Card>
           </motion.div>
 
