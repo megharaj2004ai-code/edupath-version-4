@@ -137,7 +137,7 @@ export default function LandingPage() {
               </motion.div>
 
               <h1 className="text-5xl md:text-7xl font-bold mb-6">
-                Discover Your Perfect
+                Find Your Perfect
                 <span className="block bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent">
                   Career Path
                 </span>
