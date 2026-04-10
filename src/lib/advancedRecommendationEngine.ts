@@ -228,7 +228,7 @@ export function calculateCollegeMatch(
         id: college.id,
         type: 'college',
         title: college.name,
-        description: `${college.location.district}, ${college.location.state} • ${college.isGovernment ? 'Government' : 'Private'}`,
+        description: `${college.location?.district ?? ''}, ${college.location?.state ?? ''} • ${college.isGovernment ? 'Government' : 'Private'}`,
         data: college,
         scores,
         matchPercentage,
