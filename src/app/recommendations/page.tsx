@@ -161,7 +161,7 @@ export default function RecommendationsPage() {
           id: college.id,
           type: 'college' as const,
           title: college.name,
-          description: `Located in ${college.location.district}, ${college.location.state}. ${college.isGovernment ? 'Government' : 'Private'} institution.`,
+          description: `Located in ${college.location?.district ?? ''}, ${college.location?.state ?? ''}. ${college.isGovernment ? 'Government' : 'Private'} institution.`,
           score: result.matchPercentage,
           reasons: result.reasons,
           data: college,
