@@ -13,7 +13,7 @@ export interface User {
   interests?: string[];
   careerGoals?: string[];
   location?: string;
-  class?: '10' | '12';
+  class?: '10' | '12' | 'Graduation' | 'Post-Graduation';
   category?: string;
   bio?: string;
   quizResults?: QuizResult;

@@ -3598,7 +3598,7 @@ function UserManagement() {
                             <Label htmlFor="edit-class">Class</Label>
                             <Select
                               value={editUser.class || ''}
-                              onValueChange={(value) => setEditUser(prev => ({ ...prev, class: value as '10' | '12' }))}
+                              onValueChange={(value) => setEditUser(prev => ({ ...prev, class: value as any }))}
                             >
                               <SelectTrigger>
                                 <SelectValue placeholder="Select class" />
@@ -3606,6 +3606,8 @@ function UserManagement() {
                               <SelectContent>
                                 <SelectItem value="10">10th</SelectItem>
                                 <SelectItem value="12">12th</SelectItem>
+                                <SelectItem value="Graduation">Graduation</SelectItem>
+                                <SelectItem value="Post-Graduation">Post-Graduation</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>

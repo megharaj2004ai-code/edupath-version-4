@@ -92,7 +92,7 @@ export default function RegisterPage() {
         displayName: formData.displayName,
         age: formData.age ? parseInt(formData.age) : undefined,
         gender: formData.gender as 'male' | 'female' | 'other' | undefined,
-        class: formData.class as '10' | '12' | undefined,
+        class: formData.class as any,
         location: formData.location || undefined,
       };
 
