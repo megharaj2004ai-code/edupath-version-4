@@ -182,7 +182,7 @@ export default function SettingsPage() {
         age: profileData.age ? parseInt(profileData.age) : undefined,
         gender: profileData.gender as 'male' | 'female' | 'other' | undefined,
         location: profileData.location,
-        class: profileData.class as '10' | '12' | undefined,
+        class: profileData.class ? (profileData.class as UserType['class']) : undefined,
         bio: profileData.bio,
       };
 
@@ -493,6 +493,8 @@ export default function SettingsPage() {
                           <SelectContent>
                             <SelectItem value="10">Class 10</SelectItem>
                             <SelectItem value="12">Class 12</SelectItem>
+                            <SelectItem value="Graduation">Graduation</SelectItem>
+                            <SelectItem value="Post-Graduation">Post-Graduation</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>

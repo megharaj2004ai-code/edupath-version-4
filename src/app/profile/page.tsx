@@ -130,7 +130,7 @@ export default function ProfilePage() {
       // Prepare data with proper type casting
       const profileData: Partial<UserType> = {
         ...formData,
-        class: formData.class === '10' || formData.class === '12' ? formData.class : undefined
+        class: formData.class ? (formData.class as UserType['class']) : undefined
       };
       await updateUserProfile(profileData);
       setMessage({ type: 'success', text: 'Profile updated successfully!' });

@@ -9,7 +9,7 @@ export interface UserPreferences {
     skills: string[];
     careerGoals: string[];
     location?: string;
-    class?: '10' | '12';
+    class?: '10' | '12' | 'Graduation' | 'Post-Graduation';
     category?: string; // General/OBC/SC/ST
     quizScores: {
         engineering: number;

@@ -163,8 +163,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     
     try {
       const updatedUser = { ...user, ...data, updatedAt: new Date() };
-      await updateDoc(doc(db, 'users', user.uid), updatedUser);
-      setUser(updatedUser);
+      
+      // Remove undefined values to prevent Firestore from throwing errors
+      const cleanUser = Object.keys(updatedUser).reduce((acc: any, key) => {
+        const val = updatedUser[key as keyof typeof updatedUser];
+        if (val !== undefined) {
+          acc[key] = val;
+        }
+        return acc;
+      }, {});
+
+      await updateDoc(doc(db, 'users', user.uid), cleanUser);
+      setUser(cleanUser as User);
     } catch (error) {
       throw error;
     }
